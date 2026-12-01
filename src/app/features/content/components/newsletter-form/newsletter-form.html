@@ -1,1 +1,14 @@
-<p>newsletter-form works!</p>
+<form class="flex flex-col gap-3" novalidate (submit)="submit($event, email)">
+  <label for="newsletter-email" class="text-[15px] font-semibold text-on-dark">Nhận ưu đãi mỗi tháng</label>
+  <div class="flex gap-2">
+    <input #email id="newsletter-email" type="email" name="email" autocomplete="email"
+           placeholder="Email của bạn" required maxlength="254"
+           class="h-12 min-w-0 flex-1 rounded-lg border border-espresso-line bg-espresso-2 px-3.5 text-on-dark placeholder:text-[#a8988a]" />
+    <button type="submit" class="btn btn-accent h-12 px-4.5 text-[15px]" [disabled]="state() === 'sending'">
+      {{ state() === 'sending' ? 'Đang gửi…' : 'Đăng ký' }}
+    </button>
+  </div>
+  @if (message()) {
+    <p role="status" class="text-sm" [class]="state() === 'error' ? 'text-[#f0a59c]' : 'text-accent'">{{ message() }}</p>
+  }
+</form>

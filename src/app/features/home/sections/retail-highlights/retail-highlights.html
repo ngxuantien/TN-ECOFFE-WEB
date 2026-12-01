@@ -1,0 +1,18 @@
+@if (products().length) {
+  <section id="shop" class="section-y">
+    <div class="container-page flex flex-col gap-9">
+      <div class="flex flex-wrap items-end justify-between gap-6">
+        <app-section-heading eyebrow="Cà phê mang về nhà" title="Hạt rang, cà phê bột và phin" />
+        <p class="max-w-[380px] leading-[1.7] text-muted">Đóng gói tại quán, giao toàn quốc. Đồ uống pha sẵn chỉ giao gần quán.</p>
+      </div>
+      <div class="grid grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-5">
+        @for (p of products(); track p.id) {
+          <app-product-card [product]="p" layout="retail" />
+        }
+      </div>
+      <div class="flex justify-center">
+        <a routerLink="/cua-hang" class="btn btn-outline h-13 px-7">Xem cửa hàng</a>
+      </div>
+    </div>
+  </section>
+}

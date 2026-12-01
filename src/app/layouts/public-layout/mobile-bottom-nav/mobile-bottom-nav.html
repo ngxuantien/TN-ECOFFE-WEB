@@ -1,1 +1,9 @@
-<p>mobile-bottom-nav works!</p>
+<nav class="flex h-16 items-center justify-around" aria-label="Điều hướng nhanh">
+  @for (item of items; track item.path) {
+    <a [routerLink]="item.path" routerLinkActive="is-active" ariaCurrentWhenActive="page"
+       [routerLinkActiveOptions]="{ exact: item.path === '/' }"
+       class="flex min-h-12 min-w-15 flex-col items-center justify-center gap-0.5 text-[11px] text-muted aria-[current=page]:font-semibold aria-[current=page]:text-roast">
+      <lucide-icon [name]="item.icon" [size]="22" aria-hidden="true" />{{ item.label }}
+    </a>
+  }
+</nav>
