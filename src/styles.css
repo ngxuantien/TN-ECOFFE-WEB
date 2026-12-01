@@ -1,1 +1,118 @@
-/* You can add global styles to this file, and also import other style files */
+@import 'tailwindcss';
+
+@theme {
+  --color-espresso: #2b1d16;
+  --color-espresso-2: #3a2a21;
+  --color-espresso-line: #4a372b;
+  --color-roast: #3e2723;
+  --color-cream: #faf6f0;
+  --color-sand: #f2eadf;
+  --color-oat: #e9dfd2;
+  --color-line: #e8dfd3;
+  --color-ink: #2b2118;
+  --color-ink-2: #4a3d33;
+  --color-muted: #6f6054;
+  --color-on-dark: #f3ebdd;
+  --color-on-dark-muted: #c9bba8;
+  --color-accent: #c8a165;
+  --color-accent-hover: #d4b07a;
+  --color-accent-ink: #8a6420;
+  --color-open: #5fa35a;
+  --color-closed: #d0574b;
+
+  --font-sans: 'Be Vietnam Pro', system-ui, sans-serif;
+  --font-serif: 'Playfair Display', Georgia, serif;
+
+  --breakpoint-md: 760px;   /* dưới mức này: mobile, hiện thanh điều hướng dưới */
+  --breakpoint-lg: 960px;   /* từ mức này: hiện menu ngang */
+
+  --shadow-float: 0 12px 32px rgb(0 0 0 / 0.28);
+}
+
+@layer base {
+  html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+  body { @apply bg-cream font-sans text-ink antialiased; }
+  :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+}
+
+/* Mẫu lặp lại nhiều lần. Tailwind v4 chỉ cho dùng lại class khai báo bằng @utility */
+@utility container-page {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: clamp(20px, 5vw, 48px);
+}
+
+@utility section-y {
+  padding-block: clamp(72px, 9vw, 128px);
+}
+
+/* Không đặt màu: nền sáng dùng text-accent-ink, nền tối dùng text-accent */
+@utility eyebrow {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+@utility title-2 {
+  font-family: var(--font-serif);
+  font-size: clamp(30px, 3.6vw, 44px);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+/* btn chỉ lo bố cục; kích thước (h-13 px-7) và màu (btn-accent...) ghép thêm ở template */
+@utility btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  white-space: nowrap;
+  border-width: 1px;
+  border-style: solid;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 150ms, border-color 150ms;
+  &:disabled { cursor: not-allowed; opacity: 0.6; }
+}
+
+@utility btn-accent {
+  border-color: transparent;
+  background-color: var(--color-accent);
+  color: var(--color-espresso);
+  font-weight: 600;
+  &:hover:not(:disabled) { background-color: var(--color-accent-hover); }
+}
+
+@utility btn-dark {
+  border-color: transparent;
+  background-color: var(--color-roast);
+  color: var(--color-on-dark);
+  font-weight: 600;
+}
+
+@utility btn-outline {
+  border-color: var(--color-roast);
+  color: var(--color-roast);
+  font-weight: 600;
+}
+
+@utility btn-ghost-light {
+  border-color: #6b5444;
+  color: var(--color-on-dark);
+  font-weight: 500;
+}
+
+@utility icon-btn {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--color-espresso-line);
+  border-radius: 9999px;
+  cursor: pointer;
+}

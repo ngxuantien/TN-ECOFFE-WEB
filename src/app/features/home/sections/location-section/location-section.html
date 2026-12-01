@@ -1,0 +1,60 @@
+<section id="contact" class="section-y">
+  <div class="container-page flex flex-wrap gap-8">
+    <div class="flex min-h-[360px] flex-[1_1_460px] items-center justify-center overflow-hidden rounded-2xl bg-oat text-muted">
+      @if (mapEmbedUrl(); as url) {
+        <!-- Chỉ tải iframe khi cuộn tới: Google Maps nặng, không để làm chậm lần tải đầu -->
+        @defer (on viewport) {
+          <iframe [src]="url" title="Bản đồ đường tới quán" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+                  class="size-full min-h-[360px] border-0"></iframe>
+        } @placeholder {
+          <span>Đang tải bản đồ…</span>
+        }
+      } @else {
+        <lucide-icon name="map-pin" [size]="32" aria-hidden="true" />
+      }
+    </div>
+
+    <div class="flex flex-[1_1_380px] flex-col gap-6">
+      <app-section-heading eyebrow="Ghé quán" title="Tìm đường tới quán" />
+      @if (today(); as t) {
+        <span class="inline-flex items-center gap-2 self-start rounded-full border border-line bg-white px-3 py-1.5 text-sm">
+          <span class="size-2 rounded-full" [class]="t.isOpenNow ? 'bg-open' : 'bg-closed'"></span>
+          {{ t.isOpenNow ? 'Đang mở cửa' : 'Đã đóng cửa' }}
+        </span>
+      }
+
+      <dl class="flex flex-col gap-4.5 border-y border-line py-6">
+        @if (info()?.address; as address) {
+          <div class="flex items-start gap-3.5">
+            <lucide-icon name="map-pin" [size]="22" class="text-accent-ink" aria-hidden="true" />
+            <div><dt class="font-semibold">Địa chỉ</dt><dd class="text-muted">{{ address }}</dd></div>
+          </div>
+        }
+        <div class="flex items-start gap-3.5">
+          <lucide-icon name="clock" [size]="22" class="text-accent-ink" aria-hidden="true" />
+          <div>
+            <dt class="font-semibold">Giờ mở cửa</dt>
+            @for (row of week(); track row.label) {
+              <dd class="text-muted">{{ row.label }} · {{ row.hours }}</dd>
+            }
+          </div>
+        </div>
+        @if (info()?.phone; as phone) {
+          <div class="flex items-start gap-3.5">
+            <lucide-icon name="phone" [size]="22" class="text-accent-ink" aria-hidden="true" />
+            <div><dt class="font-semibold">Điện thoại</dt><dd class="text-muted"><a [href]="telUrl()">{{ phone }}</a></dd></div>
+          </div>
+        }
+      </dl>
+
+      <div class="flex flex-wrap gap-3">
+        @if (directionsUrl(); as url) {
+          <a [href]="url" target="_blank" rel="noopener" class="btn btn-dark h-13 px-6 text-[15px]">Chỉ đường</a>
+        }
+        @if (zaloUrl(); as url) {
+          <a [href]="url" target="_blank" rel="noopener" class="btn btn-outline h-13 px-6 text-[15px]">Nhắn Zalo</a>
+        }
+      </div>
+    </div>
+  </div>
+</section>

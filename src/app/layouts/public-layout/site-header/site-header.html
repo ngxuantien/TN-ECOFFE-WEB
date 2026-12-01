@@ -1,1 +1,45 @@
-<p>site-header works!</p>
+<header class="border-b border-[#3e2c22] bg-espresso text-on-dark">
+  <div class="container-page flex h-18 items-center justify-between gap-6">
+    <a routerLink="/" class="flex items-center gap-2.5">
+      <lucide-icon name="bean" [size]="30" class="text-accent" aria-hidden="true" />
+      <span class="flex flex-col leading-none">
+        <span class="font-serif text-2xl font-semibold whitespace-nowrap">{{ store.name() }}</span>
+        <span class="mt-1 text-[10px] tracking-[0.24em] text-on-dark-muted">CÀ PHÊ PHIN</span>
+      </span>
+    </a>
+
+    <nav class="flex gap-6 text-[15px] whitespace-nowrap max-lg:hidden xl:gap-8" aria-label="Điều hướng chính">
+      @for (link of links; track link.path) {
+        <!-- ariaCurrentWhenActive: link đang mở có aria-current="page", CSS bám vào đó để tô sáng -->
+        <a [routerLink]="link.path" routerLinkActive="is-active" ariaCurrentWhenActive="page"
+           [routerLinkActiveOptions]="{ exact: link.exact }"
+           class="text-on-dark-muted hover:text-on-dark aria-[current=page]:text-on-dark">
+          {{ link.label }}
+        </a>
+      }
+    </nav>
+
+    <div class="flex items-center gap-3">
+      <a routerLink="/gio-hang" class="icon-btn" aria-label="Giỏ hàng">
+        <lucide-icon name="shopping-cart" aria-hidden="true" />
+      </a>
+      <a routerLink="/tra-cuu-don" class="px-1.5 text-[15px] whitespace-nowrap text-on-dark-muted hover:text-on-dark max-xl:hidden">Tra cứu đơn</a>
+      <a routerLink="/dat-ban" class="btn btn-accent h-11 px-5 text-[15px] max-sm:hidden">Đặt bàn</a>
+      <button type="button" class="icon-btn lg:hidden"
+              aria-controls="mobile-menu" [attr.aria-expanded]="menuOpen()"
+              [attr.aria-label]="menuOpen() ? 'Đóng menu' : 'Mở menu'"
+              (click)="menuOpen.update((v) => !v)">
+        <lucide-icon [name]="menuOpen() ? 'x' : 'menu'" aria-hidden="true" />
+      </button>
+    </div>
+  </div>
+
+  @if (menuOpen()) {
+    <nav id="mobile-menu" class="container-page flex flex-col border-t border-espresso-line pb-4 lg:hidden" aria-label="Menu">
+      @for (link of links; track link.path) {
+        <a [routerLink]="link.path" class="border-b border-espresso-line py-3.5">{{ link.label }}</a>
+      }
+      <a routerLink="/tra-cuu-don" class="py-3.5">Tra cứu đơn</a>
+    </nav>
+  }
+</header>
