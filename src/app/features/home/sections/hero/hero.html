@@ -1,0 +1,59 @@
+<section class="overflow-hidden bg-espresso pb-7 text-on-dark">
+  <div class="container-page flex flex-wrap items-center gap-[clamp(40px,6vw,80px)] pt-[clamp(48px,7vw,96px)] pb-[clamp(40px,6vw,72px)]">
+    <div class="flex flex-[1_1_440px] flex-col gap-7">
+      @if (eyebrow()) {
+        <p class="flex items-center gap-3 text-[13px] tracking-[0.2em] text-accent uppercase">
+          <span class="h-px w-10 bg-current"></span>{{ eyebrow() }}
+        </p>
+      }
+      <h1 class="font-serif text-[clamp(44px,6.4vw,84px)] leading-[1.05] font-semibold tracking-[-0.01em]">
+        Chậm lại,<br /><em class="font-medium text-accent">một tách phin.</em>
+      </h1>
+      <p class="max-w-[460px] text-lg leading-[1.65] text-on-dark-muted">
+        Cà phê pha phin từ hạt rang mộc, trong một góc yên tĩnh để ngồi lâu, làm việc, hay chỉ để nghe phin nhỏ giọt.
+      </p>
+      <div class="flex flex-wrap gap-3.5">
+        <a routerLink="/dat-ban" class="btn btn-accent h-13 px-7">
+          Đặt bàn ngay <lucide-icon name="arrow-right" [size]="18" aria-hidden="true" />
+        </a>
+        <a routerLink="/" fragment="menu" class="btn btn-ghost-light h-13 px-7">Xem thực đơn</a>
+      </div>
+      <div class="flex flex-wrap items-center gap-5 text-sm text-on-dark-muted">
+        @if (today(); as t) {
+          <span class="inline-flex items-center gap-2 rounded-full bg-espresso-2 px-3 py-1.5 text-on-dark">
+            <span class="size-2 rounded-full" [class]="t.isOpenNow ? 'bg-open' : 'bg-closed'"></span>
+            {{ t.isOpenNow ? 'Đang mở cửa' : 'Đã đóng cửa' }} · {{ hoursText() }}
+          </span>
+        }
+        @if (info()?.address; as address) {
+          <span class="inline-flex items-center gap-1.5">
+            <lucide-icon name="map-pin" [size]="16" aria-hidden="true" />{{ address }}
+          </span>
+        }
+      </div>
+    </div>
+
+    <div class="relative flex flex-[1_1_360px] justify-center">
+      <div role="img" aria-label="Phin cà phê đang nhỏ giọt"
+           class="aspect-[4/5] w-full max-w-[440px] rounded-[220px_220px_16px_16px] border border-espresso-line bg-espresso-2 bg-[url('/images/hero.webp')] bg-cover bg-center"></div>
+      @if (highlight(); as item) {
+        <a [routerLink]="['/san-pham', item.slug]"
+           class="absolute bottom-8 left-0 flex items-center gap-3.5 rounded-xl bg-cream px-5 py-4 text-ink shadow-float">
+          <span class="flex size-11 items-center justify-center rounded-full bg-espresso text-accent">
+            <lucide-icon name="coffee" [size]="22" aria-hidden="true" />
+          </span>
+          <span>
+            <small class="block text-[13px] text-muted">Món của tuần</small>
+            <strong class="font-serif text-lg font-semibold">{{ item.name }}</strong>
+          </span>
+        </a>
+      }
+    </div>
+  </div>
+
+  <div class="flex justify-center">
+    <a routerLink="/" fragment="story" class="icon-btn text-on-dark-muted" aria-label="Cuộn xuống phần câu chuyện">
+      <lucide-icon name="arrow-down" [size]="18" aria-hidden="true" />
+    </a>
+  </div>
+</section>

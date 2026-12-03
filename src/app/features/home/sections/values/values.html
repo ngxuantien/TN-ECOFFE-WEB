@@ -1,0 +1,16 @@
+<section class="pb-[clamp(72px,9vw,128px)]">
+  <div class="container-page flex flex-col gap-12">
+    <app-section-heading eyebrow="Vì sao chọn chúng tôi" title="Bốn điều chúng tôi giữ mỗi ngày" align="center" />
+    <ul class="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-5">
+      @for (v of values; track v.title) {
+        <li class="flex flex-col gap-3.5 rounded-2xl border border-line bg-white px-7 py-8">
+          <span class="flex size-13 items-center justify-center rounded-full bg-espresso text-accent">
+            <lucide-icon [name]="v.icon" [size]="24" aria-hidden="true" />
+          </span>
+          <h3 class="text-[19px] font-semibold">{{ v.title }}</h3>
+          <p class="text-[15px] leading-[1.65] text-muted">{{ v.text }}</p>
+        </li>
+      }
+    </ul>
+  </div>
+</section>

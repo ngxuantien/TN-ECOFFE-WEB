@@ -1,0 +1,39 @@
+@let p = product();
+<a [routerLink]="['/san-pham', p.slug]"
+   class="flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white text-ink transition hover:-translate-y-0.5 hover:border-accent">
+  <span class="relative flex items-center justify-center bg-oat text-muted"
+        [class]="isRetail() ? 'aspect-square' : 'aspect-[4/3]'">
+    @if (p.imageUrl) {
+      <img [src]="p.imageUrl" [alt]="p.name" loading="lazy" class="size-full object-cover" />
+    } @else {
+      <lucide-icon name="camera" [size]="26" aria-hidden="true" />
+    }
+    @if (!isRetail()) {
+      <span class="absolute top-3 left-3 rounded-full bg-espresso px-2.5 py-1 text-xs text-on-dark">{{ p.categoryName }}</span>
+    }
+    @if (!p.isAvailable) {
+      <span class="absolute top-3 right-3 rounded-full bg-closed px-2.5 py-1 text-xs text-white">Tạm hết</span>
+    }
+  </span>
+
+  <span class="flex flex-1 flex-col gap-2 p-5">
+    @if (isRetail()) {
+      <span class="text-[17px] font-semibold">{{ p.name }}</span>
+      <span class="text-[13px] text-muted">{{ p.variantNames.join(' · ') }}</span>
+    } @else {
+      <span class="font-serif text-[21px] font-semibold">{{ p.name }}</span>
+      <span class="flex-1 text-sm leading-relaxed text-muted">{{ p.shortDescription }}</span>
+    }
+    <span class="mt-auto flex items-center justify-between pt-2">
+      <span class="text-[17px] font-semibold text-accent-ink">
+        @if (p.hasMultiplePrices) {Từ }{{ p.priceFrom | vnd }}
+      </span>
+      @if (!isRetail()) {
+        <!-- Chỉ trang trí: cả thẻ đã là link; tách thành nút riêng khi làm giỏ hàng -->
+        <span class="flex size-11 items-center justify-center rounded-full bg-roast text-on-dark">
+          <lucide-icon name="plus" aria-hidden="true" />
+        </span>
+      }
+    </span>
+  </span>
+</a>

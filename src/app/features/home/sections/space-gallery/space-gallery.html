@@ -1,0 +1,19 @@
+<section id="space" class="section-y">
+  <div class="container-page flex flex-col gap-10">
+    <div class="flex flex-wrap items-end justify-between gap-6">
+      <app-section-heading eyebrow="Không gian" title="Ba tầng, mỗi tầng một nhịp" />
+      <p class="max-w-[380px] leading-[1.7] text-muted">Tầng trệt rộn ràng cho bạn bè, ban công lộng gió, tầng trên yên tĩnh để làm việc.</p>
+    </div>
+
+    <div class="grid auto-rows-[150px] grid-cols-2 gap-4 md:auto-rows-[220px] md:grid-cols-4">
+      @for (tile of tiles(); track $index) {
+        <figure class="relative flex flex-col justify-end overflow-hidden rounded-2xl" [class]="tile.tileClass">
+          @if (tile.url) {
+            <img [src]="tile.url" [alt]="tile.caption" loading="lazy" class="absolute inset-0 size-full object-cover" />
+          }
+          <figcaption class="relative font-semibold" [class]="tile.captionClass">{{ tile.caption }}</figcaption>
+        </figure>
+      }
+    </div>
+  </div>
+</section>

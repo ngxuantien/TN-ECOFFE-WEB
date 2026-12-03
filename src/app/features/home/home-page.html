@@ -1,0 +1,10 @@
+@let data = home();
+<app-hero [info]="store.info()" [today]="store.today()" [highlight]="highlight()" />
+<app-story [foundedYear]="store.info()?.foundedYear ?? null" [drinkCount]="data?.drinkCount ?? 0" />
+<app-values />
+<app-featured-products [categories]="data?.drinkCategories ?? []" [featured]="data?.featuredDrinks ?? []" />
+<app-retail-highlights [products]="data?.featuredRetail ?? []" />
+<app-space-gallery [images]="data?.gallery ?? []" />
+<app-booking-cta [openingHours]="store.openingHours()" [today]="store.today()" />
+<app-location [info]="store.info()" [openingHours]="store.openingHours()" [today]="store.today()"
+              [zaloUrl]="store.zaloUrl()" />

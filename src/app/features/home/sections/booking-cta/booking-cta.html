@@ -1,0 +1,38 @@
+<section id="booking" class="section-y bg-espresso text-on-dark">
+  <div class="container-page flex flex-col gap-9">
+    <div class="flex flex-wrap items-end justify-between gap-6">
+      <app-section-heading eyebrow="Đặt bàn" title="Giữ chỗ trước, tới là ngồi" tone="dark" />
+      <p class="max-w-[380px] leading-[1.7] text-on-dark-muted">Chọn ngày, giờ và số người. Bạn có thể gọi món trước để tới nơi là có ly.</p>
+    </div>
+
+    <form class="flex flex-wrap items-end gap-4 rounded-2xl border border-espresso-line bg-espresso-2 p-6" (submit)="submit($event)">
+      <label class="flex flex-[1_1_180px] flex-col gap-2 text-[13px] text-on-dark-muted">
+        Ngày
+        <input type="date" required [value]="date()" [min]="today()?.date ?? ''" (change)="date.set(valueOf($event))"
+               class="h-13 rounded-lg border border-[#5a4537] bg-espresso px-3.5 text-[15px] text-on-dark [color-scheme:dark]" />
+      </label>
+      <label class="flex flex-[1_1_180px] flex-col gap-2 text-[13px] text-on-dark-muted">
+        Giờ
+        <select [disabled]="!slots().length" (change)="time.set(valueOf($event))"
+                class="h-13 rounded-lg border border-[#5a4537] bg-espresso px-3.5 text-[15px] text-on-dark [color-scheme:dark]">
+          @for (slot of slots(); track slot) {
+            <option [value]="slot" [selected]="slot === time()">{{ slot }}</option>
+          } @empty {
+            <option>Quán nghỉ ngày này</option>
+          }
+        </select>
+      </label>
+      <label class="flex flex-[1_1_180px] flex-col gap-2 text-[13px] text-on-dark-muted">
+        Số người
+        <select (change)="guests.set(+valueOf($event))"
+                class="h-13 rounded-lg border border-[#5a4537] bg-espresso px-3.5 text-[15px] text-on-dark [color-scheme:dark]">
+          @for (n of guestOptions; track n) {
+            <option [value]="n" [selected]="n === guests()">{{ n === 8 ? '8+ người' : n + ' người' }}</option>
+          }
+        </select>
+      </label>
+      <!-- Ô "Khu vực" thêm sau migration AddReservations (bảng floor_areas) -->
+      <button type="submit" class="btn btn-accent h-13 flex-[1_1_220px] px-6" [disabled]="!time()">Tiếp tục đặt bàn</button>
+    </form>
+  </div>
+</section>

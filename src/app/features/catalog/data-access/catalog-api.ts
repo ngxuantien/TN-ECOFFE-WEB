@@ -1,0 +1,19 @@
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
+import { ApiResponse, unwrap } from '@core/api/api-response';
+import { ProductQuery, ProductSummary } from './catalog-models';
+
+@Injectable({ providedIn: 'root' })
+export class CatalogApi {
+  private readonly http = inject(HttpClient);
+
+  getProducts(query: ProductQuery) {
+    let params = new HttpParams().set('kind', query.kind).set('limit', query.limit ?? 12);
+    if (query.category) params = params.set('category', query.category);
+    if (query.featured) params = params.set('featured', true);
+
+    return this.http
+      .get<ApiResponse<ProductSummary[]>>('/api/products', { params })
+      .pipe(unwrap<ProductSummary[]>());
+  }
+}
