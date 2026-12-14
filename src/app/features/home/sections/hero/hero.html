@@ -13,7 +13,7 @@
         Cà phê pha phin từ hạt rang mộc, trong một góc yên tĩnh để ngồi lâu, làm việc, hay chỉ để nghe phin nhỏ giọt.
       </p>
       <div class="flex flex-wrap gap-3.5">
-        <a routerLink="/dat-ban" class="btn btn-accent h-13 px-7">
+        <a routerLink="/booking" class="btn btn-accent h-13 px-7">
           Đặt bàn ngay <lucide-icon name="arrow-right" [size]="18" aria-hidden="true" />
         </a>
         <a routerLink="/" fragment="menu" class="btn btn-ghost-light h-13 px-7">Xem thực đơn</a>
@@ -37,7 +37,7 @@
       <div role="img" aria-label="Phin cà phê đang nhỏ giọt"
            class="aspect-[4/5] w-full max-w-[440px] rounded-[220px_220px_16px_16px] border border-espresso-line bg-espresso-2 bg-[url('/images/hero.webp')] bg-cover bg-center"></div>
       @if (highlight(); as item) {
-        <a [routerLink]="['/san-pham', item.slug]"
+        <a [routerLink]="['/products', item.slug]"
            class="absolute bottom-8 left-0 flex items-center gap-3.5 rounded-xl bg-cream px-5 py-4 text-ink shadow-float">
           <span class="flex size-11 items-center justify-center rounded-full bg-espresso text-accent">
             <lucide-icon name="coffee" [size]="22" aria-hidden="true" />

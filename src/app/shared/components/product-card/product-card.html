@@ -1,5 +1,5 @@
 @let p = product();
-<a [routerLink]="['/san-pham', p.slug]"
+<a [routerLink]="['/products', p.slug]"
    class="flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white text-ink transition hover:-translate-y-0.5 hover:border-accent">
   <span class="relative flex items-center justify-center bg-oat text-muted"
         [class]="isRetail() ? 'aspect-square' : 'aspect-[4/3]'">

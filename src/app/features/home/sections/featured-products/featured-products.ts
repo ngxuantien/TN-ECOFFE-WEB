@@ -3,8 +3,8 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { LucideAngularModule } from 'lucide-angular';
-import { ProductCard } from '@shared/ui/product-card/product-card';
-import { SectionHeading } from '@shared/ui/section-heading/section-heading';
+import { ProductCard } from '@shared/components/product-card/product-card';
+import { SectionHeading } from '@shared/components/section-heading/section-heading';
 import { CatalogApi } from '@features/catalog/data-access/catalog-api';
 import { Category, ProductSummary } from '@features/catalog/data-access/catalog-models';
 

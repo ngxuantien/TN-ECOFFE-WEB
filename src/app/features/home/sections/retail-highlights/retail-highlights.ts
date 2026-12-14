@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ProductCard } from '@shared/ui/product-card/product-card';
-import { SectionHeading } from '@shared/ui/section-heading/section-heading';
+import { ProductCard } from '@shared/components/product-card/product-card';
+import { SectionHeading } from '@shared/components/section-heading/section-heading';
 import { ProductSummary } from '@features/catalog/data-access/catalog-models';
 
 @Component({

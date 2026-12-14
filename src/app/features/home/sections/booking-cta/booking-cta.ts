@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { SectionHeading } from '@shared/ui/section-heading/section-heading';
+import { SectionHeading } from '@shared/components/section-heading/section-heading';
 import { buildTimeSlots, OpeningHour, TodayHours } from '@features/store/data-access/store-models';
 
 @Component({
@@ -34,7 +34,7 @@ export class BookingCta {
   protected submit(event: SubmitEvent): void {
     event.preventDefault();
     if (!this.date() || !this.time()) return;
-    this.router.navigate(['/dat-ban'], {
+    this.router.navigate(['/booking'], {
       queryParams: { date: this.date(), time: this.time(), guests: this.guests() },
     });
   }

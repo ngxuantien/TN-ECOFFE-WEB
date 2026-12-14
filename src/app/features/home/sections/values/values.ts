@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { LucideAngularModule } from 'lucide-angular';
-import { SectionHeading } from '@shared/ui/section-heading/section-heading';
+import { SectionHeading } from '@shared/components/section-heading/section-heading';
 
 const VALUES = [
   { icon: 'coffee', title: 'Pha phin chậm', text: 'Mỗi ly pha phin riêng khi khách gọi, không pha sẵn theo mẻ.' },
