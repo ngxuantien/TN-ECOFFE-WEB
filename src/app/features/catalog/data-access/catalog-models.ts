@@ -1,4 +1,5 @@
 export type ProductKind = 'drink' | 'retail';
+export type ProductSort = 'default' | 'priceAsc' | 'priceDesc';
 
 export interface Category {
   id: string;
@@ -27,4 +28,7 @@ export interface ProductQuery {
   category?: string;
   featured?: boolean;
   limit?: number;
+  search?: string;
+  isNew?: boolean;
+  sort?: ProductSort;
 }

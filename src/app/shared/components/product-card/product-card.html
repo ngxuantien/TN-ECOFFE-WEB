@@ -13,6 +13,8 @@
     }
     @if (!p.isAvailable) {
       <span class="absolute top-3 right-3 rounded-full bg-closed px-2.5 py-1 text-xs text-white">Tạm hết</span>
+    } @else if (p.isNew) {
+      <span class="absolute top-3 right-3 rounded-full bg-accent px-2.5 py-1 text-xs font-semibold text-espresso">Mới</span>
     }
   </span>
 

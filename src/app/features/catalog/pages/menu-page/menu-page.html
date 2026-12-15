@@ -1,0 +1,92 @@
+<div class="container-page flex flex-col gap-6 pt-9 pb-18">
+  <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+    <div class="flex flex-col gap-1.5">
+      <h1 class="font-serif text-[clamp(30px,3.6vw,40px)] leading-tight font-semibold">Thực đơn đồ uống</h1>
+      <p class="text-[15px] text-muted">Pha khi bạn đặt. Chọn size, đá, đường, topping rồi thêm vào giỏ.</p>
+    </div>
+
+    <div class="relative w-full lg:w-80">
+      <span class="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-muted">
+        <lucide-icon name="search" [size]="18" class="block" />
+      </span>
+      <input #q type="search" maxlength="100" placeholder="Tìm món, ví dụ: bac xiu" aria-label="Tìm món"
+        [value]="searchText()" (input)="searchText.set(q.value)"
+        class="h-11 w-full rounded-full border border-line bg-white pr-4 pl-10 text-[15px] outline-none focus:border-roast" />
+    </div>
+  </div>
+
+  <div class="flex gap-2 overflow-x-auto pb-1 scrollbar-none lg:hidden" role="group" aria-label="Danh mục">
+    @for (f of filters(); track f.slug) {
+    <button type="button" [attr.aria-pressed]="category() === f.slug" (click)="selectCategory(f.slug)"
+      class="h-10 shrink-0 cursor-pointer rounded-full border border-line bg-white px-4 text-sm whitespace-nowrap aria-pressed:border-roast aria-pressed:bg-roast aria-pressed:font-semibold aria-pressed:text-on-dark">
+      {{ f.name }} <span class="opacity-70">{{ f.count }}</span>
+    </button>
+    }
+  </div>
+
+  <div class="flex items-start gap-8">
+    <aside class="sticky top-24 hidden w-55 shrink-0 flex-col gap-1 lg:flex" aria-label="Danh mục">
+      <span class="px-3.5 pb-1.5 text-xs font-semibold tracking-[0.12em] text-muted">DANH MỤC</span>
+      @for (f of filters(); track f.slug) {
+      <button type="button" [attr.aria-pressed]="category() === f.slug" (click)="selectCategory(f.slug)"
+        class="flex h-11 cursor-pointer items-center justify-between rounded-lg px-3.5 text-left text-[15px] hover:bg-sand aria-pressed:bg-roast aria-pressed:font-semibold aria-pressed:text-on-dark">
+        {{ f.name }} <span class="text-xs opacity-70">{{ f.count }}</span>
+      </button>
+      }
+    </aside>
+
+    <div class="min-w-0 flex-1">
+      <div class="mb-4 flex flex-wrap items-center gap-2">
+        <p class="mr-auto text-sm text-muted" aria-live="polite">
+          @if (!productsRes.error()) {
+          {{ visibleProducts().length }} món
+          }
+        </p>
+        <button type="button" [attr.aria-pressed]="isNew()" (click)="toggleNew()"
+          class="h-10 cursor-pointer rounded-full border border-line bg-white px-4 text-sm aria-pressed:border-roast aria-pressed:bg-roast aria-pressed:font-semibold aria-pressed:text-on-dark">
+          Món mới
+        </button>
+        <select #s aria-label="Sắp xếp" (change)="changeSort(s.value)"
+          class="h-10 cursor-pointer rounded-full border border-line bg-white px-4 text-sm">
+          @for (o of sortOptions; track o.value) {
+          <option [value]="o.value" [selected]="sort() === o.value">{{ o.label }}</option>
+          }
+        </select>
+      </div>
+      @if (productsRes.isLoading() && !products().length) {
+      <div class="grid grid-cols-[repeat(auto-fill,minmax(230px,1fr))] gap-5">
+        @for (i of [1, 2, 3, 4, 5, 6]; track i) {
+        <div class="h-80 animate-pulse rounded-2xl bg-sand"></div>
+        }
+      </div>
+      } @else if (productsRes.error()) {
+      <div class="rounded-xl border border-line bg-white px-6 py-12 text-center">
+        <p class="text-muted">Không tải được thực đơn. Kiểm tra kết nối rồi thử lại.</p>
+        <button type="button" (click)="productsRes.reload()"
+          class="mt-4 h-10 cursor-pointer rounded-full bg-roast px-5 text-sm font-semibold text-on-dark">
+          Thử lại
+        </button>
+      </div>
+      } @else {
+      @if (visibleProducts().length) {
+      <div [class.opacity-50]="productsRes.isLoading()"
+        class="transition-opacity grid grid-cols-[repeat(auto-fill,minmax(230px,1fr))] gap-5">
+        @for (p of visibleProducts(); track p.id) {
+        <app-product-card [product]="p" />
+        }
+      </div>
+      } @else {
+      <p class="rounded-xl border border-line bg-white px-6 py-12 text-center text-muted">
+        @if (search()) {
+        Không tìm thấy món nào khớp “{{ search() }}”.
+        } @else if (isNew()) {
+        Chưa có món mới nào.
+        } @else {
+        Danh mục này chưa có món.
+        }
+      </p>
+      }
+      }
+    </div>
+  </div>
+</div>

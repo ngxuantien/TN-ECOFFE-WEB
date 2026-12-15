@@ -7,6 +7,7 @@ export const routes: Routes = [
     component: PublicLayout,
     children: [
       { path: '', loadComponent: () => import('@features/home/home-page').then((m) => m.HomePage) },
+      { path: 'menu', loadComponent: () => import('@features/catalog/pages/menu-page/menu-page').then((m) => m.MenuPage) },
       { path: '**', loadComponent: () => import('@features/not-found/not-found-page').then((m) => m.NotFoundPage) },
     ],
   },

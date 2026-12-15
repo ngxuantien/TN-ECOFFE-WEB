@@ -15,6 +15,7 @@ export interface CardProduct {
   hasMultiplePrices: boolean;
   variantNames: string[];
   isAvailable: boolean;
+  isNew: boolean;
 }
 
 @Component({
