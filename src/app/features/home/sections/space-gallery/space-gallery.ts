@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { SectionHeading } from '@shared/ui/section-heading/section-heading';
+import { SectionHeading } from '@shared/components/section-heading/section-heading';
 import { GalleryImage } from '@features/content/data-access/content-models';
 
 /** Chưa có ảnh trong DB thì hiện ô màu với chú thích, bố cục vẫn đúng thiết kế */

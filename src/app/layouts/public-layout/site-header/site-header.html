@@ -20,11 +20,11 @@
     </nav>
 
     <div class="flex items-center gap-3">
-      <a routerLink="/gio-hang" class="icon-btn" aria-label="Giỏ hàng">
+      <a routerLink="/cart" class="icon-btn" aria-label="Giỏ hàng">
         <lucide-icon name="shopping-cart" aria-hidden="true" />
       </a>
-      <a routerLink="/tra-cuu-don" class="px-1.5 text-[15px] whitespace-nowrap text-on-dark-muted hover:text-on-dark max-xl:hidden">Tra cứu đơn</a>
-      <a routerLink="/dat-ban" class="btn btn-accent h-11 px-5 text-[15px] max-sm:hidden">Đặt bàn</a>
+      <a routerLink="/track" class="px-1.5 text-[15px] whitespace-nowrap text-on-dark-muted hover:text-on-dark max-xl:hidden">Tra cứu đơn</a>
+      <a routerLink="/booking" class="btn btn-accent h-11 px-5 text-[15px] max-sm:hidden">Đặt bàn</a>
       <button type="button" class="icon-btn lg:hidden"
               aria-controls="mobile-menu" [attr.aria-expanded]="menuOpen()"
               [attr.aria-label]="menuOpen() ? 'Đóng menu' : 'Mở menu'"
@@ -39,7 +39,7 @@
       @for (link of links; track link.path) {
         <a [routerLink]="link.path" class="border-b border-espresso-line py-3.5">{{ link.label }}</a>
       }
-      <a routerLink="/tra-cuu-don" class="py-3.5">Tra cứu đơn</a>
+      <a routerLink="/track" class="py-3.5">Tra cứu đơn</a>
     </nav>
   }
 </header>

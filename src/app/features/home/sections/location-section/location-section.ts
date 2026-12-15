@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { LucideAngularModule } from 'lucide-angular';
-import { SectionHeading } from '@shared/ui/section-heading/section-heading';
+import { SectionHeading } from '@shared/components/section-heading/section-heading';
 import { OpeningHour, StoreInfo, summarizeWeek, TodayHours } from '@features/store/data-access/store-models';
 
 @Component({

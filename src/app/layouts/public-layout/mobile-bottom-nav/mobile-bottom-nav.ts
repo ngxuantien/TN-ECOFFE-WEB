@@ -4,10 +4,10 @@ import { LucideAngularModule } from 'lucide-angular';
 
 const ITEMS = [
   { label: 'Trang chủ', path: '/', icon: 'house' },
-  { label: 'Thực đơn', path: '/thuc-don', icon: 'book-open' },
-  { label: 'Giỏ hàng', path: '/gio-hang', icon: 'shopping-cart' },
-  { label: 'Cửa hàng', path: '/cua-hang', icon: 'handbag' },
-  { label: 'Đặt bàn', path: '/dat-ban', icon: 'calendar' },
+  { label: 'Thực đơn', path: '/menu', icon: 'book-open' },
+  { label: 'Giỏ hàng', path: '/cart', icon: 'shopping-cart' },
+  { label: 'Cửa hàng', path: '/shop', icon: 'handbag' },
+  { label: 'Đặt bàn', path: '/booking', icon: 'calendar' },
 ];
 
 @Component({

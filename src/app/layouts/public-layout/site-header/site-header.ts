@@ -7,10 +7,10 @@ import { StoreInfoStore } from '@features/store/data-access/store-info-store';
 
 const NAV_LINKS = [
   { label: 'Trang chủ', path: '/', exact: true },
-  { label: 'Thực đơn', path: '/thuc-don', exact: false },
-  { label: 'Cửa hàng', path: '/cua-hang', exact: false },
-  { label: 'Đặt bàn', path: '/dat-ban', exact: false },
-  { label: 'Giới thiệu', path: '/gioi-thieu', exact: false },
+  { label: 'Thực đơn', path: '/menu', exact: false },
+  { label: 'Cửa hàng', path: '/shop', exact: false },
+  { label: 'Đặt bàn', path: '/booking', exact: false },
+  { label: 'Giới thiệu', path: '/about', exact: false },
 ];
 
 @Component({
