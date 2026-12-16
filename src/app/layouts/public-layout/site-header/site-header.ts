@@ -5,6 +5,7 @@ import { filter } from 'rxjs';
 import { LucideAngularModule } from 'lucide-angular';
 import { CartStore } from '@features/cart/data-access/cart-store';
 import { StoreInfoStore } from '@features/store/data-access/store-info-store';
+import { Logo } from '@shared/components/logo/logo';
 
 const NAV_LINKS = [
   { label: 'Trang chủ', path: '/', exact: true },
@@ -16,7 +17,7 @@ const NAV_LINKS = [
 
 @Component({
   selector: 'app-site-header',
-  imports: [RouterLink, RouterLinkActive, LucideAngularModule],
+  imports: [RouterLink, RouterLinkActive, LucideAngularModule, Logo],
   templateUrl: './site-header.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'sticky top-0 z-20 block' },

@@ -1,22 +1,19 @@
 @import 'tailwindcss';
 
 @theme {
-  --color-espresso: #2b1d16;
-  --color-espresso-2: #3a2a21;
-  --color-espresso-line: #4a372b;
-  --color-roast: #3e2723;
-  --color-cream: #faf6f0;
-  --color-sand: #f2eadf;
-  --color-oat: #e9dfd2;
-  --color-line: #e8dfd3;
-  --color-ink: #2b2118;
-  --color-ink-2: #4a3d33;
-  --color-muted: #6f6054;
-  --color-on-dark: #f3ebdd;
-  --color-on-dark-muted: #c9bba8;
-  --color-accent: #c8a165;
-  --color-accent-hover: #d4b07a;
-  --color-accent-ink: #8a6420;
+  --color-espresso: #111111;
+  --color-roast: #1a1a1a;
+  --color-cream: #ffffff;
+  --color-sand: #f5f5f5;
+  --color-oat: #ececec;
+  --color-line: #e2e2e2;
+  --color-ink: #1a1a1a;
+  --color-ink-2: #6b5344;
+  --color-muted: #84664e;
+  --color-on-dark: #ffffff;
+  --color-accent: #c8a58a;
+  --color-accent-hover: #d8bca6;
+  --color-accent-ink: #8c6445;
   --color-open: #5fa35a;
   --color-closed: #d0574b;
   --color-warning: #7a5000;
@@ -55,7 +52,7 @@
   padding-block: clamp(72px, 9vw, 128px);
 }
 
-/* Không đặt màu: nền sáng dùng text-accent-ink, nền tối dùng text-accent */
+/* Không đặt màu: ghép thêm text-accent-ink */
 @utility eyebrow {
   font-size: 13px;
   font-weight: 600;
@@ -106,10 +103,29 @@
   font-weight: 600;
 }
 
-@utility btn-ghost-light {
-  border-color: #6b5444;
-  color: var(--color-on-dark);
-  font-weight: 500;
+@utility form-input {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1px solid var(--color-line);
+  border-radius: 8px;
+  background-color: #fff;
+  font-size: 16px;
+  &:focus { outline: none; border-color: var(--color-roast); }
+  &:disabled { opacity: 0.6; }
+}
+
+@utility card {
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  background-color: #fff;
+}
+
+@utility page-title {
+  font-family: var(--font-serif);
+  font-size: clamp(30px, 3.6vw, 40px);
+  font-weight: 600;
+  line-height: 1.2;
 }
 
 @utility icon-btn {
@@ -119,7 +135,7 @@
   justify-content: center;
   width: 44px;
   height: 44px;
-  border: 1px solid var(--color-espresso-line);
+  border: 1px solid var(--color-line);
   border-radius: 9999px;
   cursor: pointer;
 }

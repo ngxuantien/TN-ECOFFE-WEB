@@ -61,6 +61,10 @@ export class CartStore {
     this.save(this.state().filter((l) => l.key !== key));
   }
 
+  clear(): void {
+    this.save([]);
+  }
+
   private load(): void {
     this.state.set(this.storage.getJson<CartLine[]>(STORAGE_KEY) ?? []);
     this.loaded.set(true);

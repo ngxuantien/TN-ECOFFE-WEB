@@ -1,0 +1,26 @@
+<section class="container-page pt-12 pb-4">
+  <div class="flex max-w-180 flex-col gap-5">
+    <span class="eyebrow text-accent-ink">Về chúng tôi</span>
+    <h1 class="page-title">{{ page()?.title ?? 'Giới thiệu' }}</h1>
+    @if (page(); as p) {
+    @if (p.summary) {
+    <p class="text-lg leading-relaxed text-muted">{{ p.summary }}</p>
+    }
+    <app-rich-text [content]="p.content" />
+    }
+  </div>
+</section>
+
+<app-space-gallery [images]="gallery()" />
+
+<app-location [info]="store.info()" [openingHours]="store.openingHours()" [today]="store.today()" [zaloUrl]="store.zaloUrl()" />
+
+<section class="section-y bg-sand">
+  <div class="container-page grid gap-8 lg:grid-cols-[1fr_1.4fr]">
+    <div class="flex flex-col gap-4">
+      <app-section-heading eyebrow="Liên hệ" title="Gửi lời nhắn cho quán" />
+      <p class="leading-[1.7] text-muted">Góp ý, đặt tiệc, mua sỉ hoặc cần hỗ trợ về đơn hàng, bạn để lại lời nhắn, quán sẽ gọi lại.</p>
+    </div>
+    <app-contact-form />
+  </div>
+</section>

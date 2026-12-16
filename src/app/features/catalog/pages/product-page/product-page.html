@@ -1,0 +1,95 @@
+<div class="container-page flex flex-col gap-12 pt-9 pb-18">
+  @if (detail(); as d) {
+  @let p = d.product;
+  <div class="flex flex-col gap-6">
+    <nav class="flex flex-wrap items-center gap-2 text-sm text-muted" aria-label="Đường dẫn">
+      <a [routerLink]="isRetail() ? '/shop' : '/menu'" class="hover:text-ink">{{ isRetail() ? 'Cửa hàng' : 'Thực đơn' }}</a>
+      <lucide-icon name="chevron-right" [size]="14" aria-hidden="true" />
+      <a [routerLink]="isRetail() ? '/shop' : '/menu'" [queryParams]="{ category: p.categorySlug }" class="hover:text-ink">{{ p.categoryName }}</a>
+    </nav>
+
+    <div class="grid gap-8 md:grid-cols-2 lg:gap-14">
+      <div class="flex flex-col gap-3">
+        <div class="flex aspect-square items-center justify-center overflow-hidden rounded-2xl bg-oat text-muted">
+          @if (image(); as img) {
+          <img [src]="img.url" [alt]="img.altText ?? p.name" class="size-full object-cover" />
+          } @else {
+          <lucide-icon name="camera" [size]="36" aria-hidden="true" />
+          }
+        </div>
+        @if (d.images.length > 1) {
+        <div class="flex flex-wrap gap-2">
+          @for (img of d.images; track img.url) {
+          <button type="button" [attr.aria-label]="'Xem ảnh ' + ($index + 1)" [attr.aria-pressed]="image() === img" (click)="image.set(img)"
+            class="size-18 cursor-pointer overflow-hidden rounded-lg border border-line aria-pressed:border-roast">
+            <img [src]="img.url" alt="" class="size-full object-cover" />
+          </button>
+          }
+        </div>
+        }
+      </div>
+
+      <div class="flex flex-col gap-5">
+        <h1 class="page-title">{{ p.name }}</h1>
+        @if (p.shortDescription) {
+        <p class="text-[17px] leading-relaxed text-muted">{{ p.shortDescription }}</p>
+        }
+        <p class="text-2xl font-semibold text-accent-ink">@if (p.hasMultiplePrices) {Từ }{{ p.priceFrom | vnd }}</p>
+
+        <ul class="card divide-y divide-line px-5">
+          @for (v of p.variants; track v.id) {
+          <li class="flex items-center justify-between gap-4 py-3.5">
+            <span class="font-semibold">{{ v.name }}</span>
+            <span class="text-muted">
+              @if (v.stockQuantity === 0) { Hết hàng } @else { {{ v.price | vnd }} }
+            </span>
+          </li>
+          }
+        </ul>
+
+        <button type="button" class="btn btn-dark h-13 px-7" [disabled]="soldOut()" (click)="selectedProduct.set(p)">
+          {{ soldOut() ? (isRetail() ? 'Hết hàng' : 'Tạm hết') : 'Chọn mua' }}
+        </button>
+        <p class="text-sm text-muted">Đặt trước rồi ghé quán lấy, trả tiền khi nhận.</p>
+      </div>
+    </div>
+
+    @if (d.description) {
+    <section class="max-w-180 border-t border-line pt-8">
+      <app-rich-text [content]="d.description" />
+    </section>
+    }
+  </div>
+
+  @if (d.related.length) {
+  <section class="flex flex-col gap-6">
+    <h2 class="title-2">{{ isRetail() ? 'Sản phẩm khác' : 'Món khác' }}</h2>
+    <div class="grid grid-cols-[repeat(auto-fill,minmax(230px,1fr))] gap-5">
+      @for (r of d.related; track r.id) {
+      <app-product-card [product]="r" [layout]="r.kind" />
+      }
+    </div>
+  </section>
+  }
+  } @else if (detailRes.isLoading()) {
+  <div class="grid gap-8 md:grid-cols-2">
+    <div class="aspect-square animate-pulse rounded-2xl bg-sand"></div>
+    <div class="h-60 animate-pulse rounded-2xl bg-sand"></div>
+  </div>
+  } @else {
+  <div class="card flex flex-col items-center gap-4 px-6 py-14 text-center">
+    @if (notFound()) {
+    <h1 class="text-xl font-semibold">Không tìm thấy sản phẩm này</h1>
+    <p class="text-muted">Sản phẩm có thể đã ngừng bán.</p>
+    <a routerLink="/menu" class="btn btn-dark h-12 px-6">Xem thực đơn</a>
+    } @else {
+    <p class="text-muted">Không tải được sản phẩm. Kiểm tra kết nối rồi thử lại.</p>
+    <button type="button" class="btn btn-dark h-12 px-6" (click)="detailRes.reload()">Thử lại</button>
+    }
+  </div>
+  }
+</div>
+
+@if (selectedProduct(); as product) {
+<app-product-dialog [product]="product" [showDetailLink]="false" (added)="cart.add($event)" (closed)="selectedProduct.set(null)" />
+}

@@ -15,7 +15,7 @@ export class StoreInfoStore {
   readonly info = computed(() => this.overview()?.info ?? null);
   readonly today = computed(() => this.overview()?.today ?? null);
   readonly openingHours = computed(() => this.overview()?.openingHours ?? []);
-  readonly name = computed(() => this.info()?.name ?? 'Mộc');
+  readonly name = computed(() => this.info()?.name ?? 'Trung Nguyên E-Coffee Gia Viên');
 
   /** social.zalo có thể là link OA hoặc số điện thoại; không có thì dùng SĐT quán */
   readonly zaloUrl = computed(() => {

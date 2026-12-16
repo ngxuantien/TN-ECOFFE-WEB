@@ -1,8 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { catchError, of } from 'rxjs';
 import { Seo } from '@core/seo/seo';
+import { CartStore } from '@features/cart/data-access/cart-store';
+import { ProductSummary } from '@features/catalog/data-access/catalog-models';
 import { StoreInfoStore } from '@features/store/data-access/store-info-store';
+import { ProductDialog } from '@shared/components/product-dialog/product-dialog';
 import { HomeApi } from './data-access/home-api';
 import { Hero } from './sections/hero/hero';
 import { Story } from './sections/story/story';
@@ -15,12 +18,14 @@ import { LocationSection } from './sections/location-section/location-section';
 
 @Component({
   selector: 'app-home-page',
-  imports: [Hero, Story, Values, FeaturedProducts, RetailHighlights, SpaceGallery, BookingCta, LocationSection],
+  imports: [Hero, Story, Values, FeaturedProducts, RetailHighlights, SpaceGallery, BookingCta, LocationSection, ProductDialog],
   templateUrl: './home-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HomePage {
   protected readonly store = inject(StoreInfoStore);
+  protected readonly cart = inject(CartStore);
+  protected readonly selectedProduct = signal<ProductSummary | null>(null);
 
   /** Khi SSR, Angular chờ request này xong mới trả HTML; lỗi thì các section hiện trạng thái trống */
   protected readonly home = toSignal(inject(HomeApi).getHome().pipe(catchError(() => of(null))), {

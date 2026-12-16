@@ -77,15 +77,10 @@
       </section>
       }
 
-      @if (hasDrinks()) {
       <p class="flex items-start gap-2.5 rounded-[10px] bg-info-soft px-3.5 py-3 text-[13px] leading-relaxed text-info">
-        <lucide-icon name="truck" [size]="16" class="mt-0.5 shrink-0" aria-hidden="true" />
-        <span>
-          Giỏ có đồ uống nên chỉ <b>nhận tại quán</b> hoặc <b>giao trong khu vực gần quán</b>.
-          Muốn giao sản phẩm đóng gói đi tỉnh khác, hãy đặt riêng thành một đơn.
-        </span>
+        <lucide-icon name="map-pin" [size]="16" class="mt-0.5 shrink-0" aria-hidden="true" />
+        <span>Đơn hàng <b>lấy tại quán</b> và <b>trả tiền khi lấy</b>. Bạn chọn giờ lấy ở bước sau.</span>
       </p>
-      }
     </div>
 
     <aside class="flex flex-col gap-3 rounded-xl border border-line bg-white p-5 lg:sticky lg:top-24 lg:w-95">
@@ -105,10 +100,6 @@
         <span>{{ group.total | vnd }}</span>
       </div>
       }
-      <div class="flex justify-between gap-3 text-sm">
-        <span class="text-muted">Phí giao</span>
-        <span>Tính ở bước sau</span>
-      </div>
       <div class="flex items-center justify-between gap-3 border-t border-line pt-3">
         <span class="font-bold">Tạm tính</span>
         <span class="text-[22px] font-bold text-accent-ink">{{ subtotal() | vnd }}</span>
@@ -120,6 +111,9 @@
       }
       }
 
+      @if (quotes() && !quoteRes.error() && !hasUnavailable()) {
+      <a routerLink="/checkout" class="btn btn-dark h-13">Tiếp tục đặt đơn</a>
+      }
       <a routerLink="/menu" class="btn btn-outline h-11 text-[15px]">Mua thêm</a>
     </aside>
   </div>

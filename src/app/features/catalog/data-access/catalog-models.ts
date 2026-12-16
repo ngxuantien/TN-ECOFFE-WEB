@@ -12,6 +12,7 @@ export interface ProductVariant {
   name: string;
   price: number;
   isDefault: boolean;
+  stockQuantity: number | null;
 }
 
 export interface ProductSummary {
@@ -28,6 +29,18 @@ export interface ProductSummary {
   variants: ProductVariant[];
   isAvailable: boolean;
   isNew: boolean;
+}
+
+export interface ProductImage {
+  url: string;
+  altText: string | null;
+}
+
+export interface ProductDetail {
+  product: ProductSummary;
+  description: string | null;
+  images: ProductImage[];
+  related: ProductSummary[];
 }
 
 export interface ProductSelection {

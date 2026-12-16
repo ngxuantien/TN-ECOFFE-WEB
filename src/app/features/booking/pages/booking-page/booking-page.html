@@ -1,0 +1,129 @@
+<div class="container-page flex flex-col gap-6 pt-9 pb-18">
+  @if (reservation(); as r) {
+  <section class="card mx-auto flex w-full max-w-140 flex-col items-center gap-4 px-6 py-12 text-center" role="status">
+    <span class="flex size-14 items-center justify-center rounded-full bg-roast text-on-dark">
+      <lucide-icon name="check" [size]="26" aria-hidden="true" />
+    </span>
+    <h1 class="page-title">Đã gửi yêu cầu</h1>
+    <p class="text-muted">Mã đặt bàn của bạn</p>
+    <p class="rounded-lg bg-sand px-5 py-2.5 text-2xl font-bold tracking-wider">{{ r.code }}</p>
+    <p class="leading-relaxed text-muted">
+      <b class="text-ink">{{ formatDateTime(r.startAt) }}</b> · {{ r.guests }} người · {{ r.areaName }}<br />
+      Quán sẽ gọi số {{ r.phone }} để xác nhận.
+    </p>
+    <div class="flex flex-wrap justify-center gap-3 pt-2">
+      <a routerLink="/track" [queryParams]="{ code: r.code }" class="btn btn-dark h-12 px-6">Xem trạng thái</a>
+      <a routerLink="/menu" class="btn btn-outline h-12 px-6">Xem thực đơn</a>
+    </div>
+  </section>
+  } @else {
+  <div class="flex flex-col gap-1.5">
+    <h1 class="page-title">Đặt bàn</h1>
+    <p class="text-[15px] text-muted">Chọn ngày, giờ, số người và khu vực. Quán sẽ gọi điện xác nhận.</p>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-6 lg:flex-row lg:items-start" novalidate>
+    <div class="flex min-w-0 flex-1 flex-col gap-4.5">
+      <section class="card flex flex-col gap-4 p-5">
+        <h2 class="text-[17px] font-semibold">1. Ngày và số người</h2>
+        <div class="grid grid-cols-4 gap-2 sm:grid-cols-8" role="group" aria-label="Chọn ngày">
+          @for (d of days(); track d.value) {
+          <button type="button" [attr.aria-pressed]="date() === d.value" (click)="date.set(d.value)"
+            class="flex cursor-pointer flex-col items-center gap-0.5 rounded-lg border border-line px-1 py-2.5 text-[13px] whitespace-nowrap aria-pressed:border-roast aria-pressed:bg-roast aria-pressed:text-on-dark">
+            <span>{{ d.name }}</span><span class="font-semibold">{{ shortDate(d.value) }}</span>
+          </button>
+          }
+        </div>
+        <div class="flex items-center justify-between gap-4">
+          <span class="text-sm font-semibold">Số người</span>
+          <div class="flex items-center gap-2">
+            <button type="button" aria-label="Giảm số người" [disabled]="guests() <= 1" (click)="changeGuests(-1)"
+              class="flex size-11 cursor-pointer items-center justify-center rounded-full border border-line disabled:cursor-not-allowed disabled:opacity-40">
+              <lucide-icon name="minus" [size]="18" aria-hidden="true" />
+            </button>
+            <span class="w-8 text-center font-semibold" aria-live="polite">{{ guests() }}</span>
+            <button type="button" aria-label="Tăng số người" [disabled]="guests() >= maxGuests" (click)="changeGuests(1)"
+              class="flex size-11 cursor-pointer items-center justify-center rounded-full border border-line disabled:cursor-not-allowed disabled:opacity-40">
+              <lucide-icon name="plus" [size]="18" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card flex flex-col gap-4 p-5">
+        <h2 class="text-[17px] font-semibold">2. Giờ đến</h2>
+        @if (availabilityRes.error()) {
+        <p class="text-sm text-danger" role="alert">
+          Chưa tải được giờ trống.
+          <button type="button" class="cursor-pointer font-semibold underline" (click)="availabilityRes.reload()">Thử lại</button>
+        </p>
+        } @else if (!availability()) {
+        <div class="h-32 animate-pulse rounded-lg bg-sand"></div>
+        } @else if (!slots().length) {
+        <p class="text-sm text-danger">Ngày này quán nghỉ hoặc đã hết giờ nhận đặt bàn. Bạn chọn ngày khác nhé.</p>
+        } @else {
+        <div class="grid grid-cols-[repeat(auto-fill,minmax(76px,1fr))] gap-2" role="group" aria-label="Chọn giờ">
+          @for (s of slots(); track s.time) {
+          <button type="button" [disabled]="!s.available" [attr.aria-pressed]="time() === s.time" (click)="time.set(s.time)"
+            class="h-11 cursor-pointer rounded-lg border border-line text-[15px] disabled:cursor-not-allowed disabled:text-muted disabled:line-through disabled:opacity-50 aria-pressed:border-roast aria-pressed:bg-roast aria-pressed:font-semibold aria-pressed:text-on-dark">
+            {{ s.time }}
+          </button>
+          }
+        </div>
+        <p class="text-[13px] text-muted">Giờ gạch ngang không còn đủ chỗ. Mỗi lượt giữ bàn {{ availability()?.durationMinutes }} phút.</p>
+        }
+      </section>
+
+      <section class="card flex flex-col gap-4 p-5">
+        <h2 class="text-[17px] font-semibold">3. Khu vực</h2>
+        @if (!time()) {
+        <p class="text-sm text-muted">Chọn giờ đến trước để xem khu vực còn chỗ.</p>
+        } @else {
+        <div class="grid gap-3 sm:grid-cols-3" role="group" aria-label="Chọn khu vực">
+          @for (a of areas(); track a.id) {
+          <button type="button" [disabled]="!a.available" [attr.aria-pressed]="areaId() === a.id" (click)="areaId.set(a.id)"
+            class="flex cursor-pointer flex-col gap-1 rounded-lg border border-line p-4 text-left disabled:cursor-not-allowed disabled:opacity-50 aria-pressed:border-roast aria-pressed:bg-sand">
+            <span class="font-semibold">{{ a.name }}</span>
+            <span class="text-[13px] text-muted">{{ a.description }}</span>
+            <span class="text-[13px] font-semibold text-accent-ink">{{ a.available ? 'Còn ' + a.remaining + ' chỗ' : 'Không đủ chỗ' }}</span>
+          </button>
+          }
+        </div>
+        }
+      </section>
+
+      <section class="card flex flex-col gap-4 p-5">
+        <h2 class="text-[17px] font-semibold">4. Thông tin liên hệ</h2>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <app-field label="Họ tên" [error]="error('customerName')">
+            <input type="text" formControlName="customerName" autocomplete="name" maxlength="100" class="form-input" />
+          </app-field>
+          <app-field label="Số điện thoại" [error]="error('phone')">
+            <input type="tel" formControlName="phone" autocomplete="tel" maxlength="20" class="form-input" />
+          </app-field>
+        </div>
+        <app-field label="Ghi chú" [optional]="true">
+          <textarea formControlName="note" rows="2" maxlength="300" class="form-input resize-y"></textarea>
+        </app-field>
+      </section>
+    </div>
+
+    <aside class="card flex flex-col gap-3 p-5 lg:sticky lg:top-24 lg:w-95">
+      <h2 class="text-lg font-semibold">Yêu cầu của bạn</h2>
+      <dl class="flex flex-col gap-2 text-sm">
+        <div class="flex justify-between gap-3"><dt class="text-muted">Ngày</dt><dd class="font-semibold">{{ date() ? shortDate(date()) : '…' }}</dd></div>
+        <div class="flex justify-between gap-3"><dt class="text-muted">Giờ</dt><dd class="font-semibold">{{ time() || 'Chưa chọn' }}</dd></div>
+        <div class="flex justify-between gap-3"><dt class="text-muted">Số người</dt><dd class="font-semibold">{{ guests() }}</dd></div>
+        <div class="flex justify-between gap-3"><dt class="text-muted">Khu vực</dt><dd class="font-semibold">{{ area()?.name ?? 'Chưa chọn' }}</dd></div>
+      </dl>
+      @if (failure()) {
+      <p class="text-sm text-danger" role="alert">{{ failure() }}</p>
+      }
+      <button type="submit" class="btn btn-dark h-13 w-full" [disabled]="!areaId() || sending()">
+        {{ sending() ? 'Đang gửi…' : 'Gửi yêu cầu đặt bàn' }}
+      </button>
+      <p class="text-[13px] leading-relaxed text-muted">Đây là yêu cầu giữ chỗ, bàn được chốt khi quán gọi xác nhận. Bạn tự hủy được ở trang Tra cứu.</p>
+    </aside>
+  </form>
+  }
+</div>

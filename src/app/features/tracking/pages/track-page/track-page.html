@@ -1,0 +1,76 @@
+<div class="container-page flex flex-col gap-6 pt-9 pb-18">
+  <div class="flex flex-col gap-1.5">
+    <h1 class="page-title">Tra cứu đơn và đặt bàn</h1>
+    <p class="text-[15px] text-muted">Nhập mã bạn nhận được khi đặt và số điện thoại đã dùng.</p>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="search()" class="card grid items-start gap-4 p-5 sm:grid-cols-[1fr_1fr_auto]" novalidate>
+    <app-field label="Mã đơn hoặc mã đặt bàn" [error]="error('code')">
+      <input type="text" formControlName="code" autocomplete="off" maxlength="20" placeholder="TN… hoặc DB…" class="form-input uppercase placeholder:normal-case" />
+    </app-field>
+    <app-field label="Số điện thoại" [error]="error('phone')">
+      <input type="tel" formControlName="phone" autocomplete="tel" maxlength="20" class="form-input" />
+    </app-field>
+    <button type="submit" class="btn btn-dark h-12 px-7 sm:mt-6.5" [disabled]="loading()">{{ loading() ? 'Đang tìm…' : 'Tra cứu' }}</button>
+  </form>
+
+  @if (failure()) {
+  <p class="card px-5 py-4 text-danger" role="alert">{{ failure() }}</p>
+  }
+
+  @if (result(); as r) {
+  <section class="card flex flex-col gap-5 p-5 sm:p-6" aria-live="polite">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <h2 class="text-xl font-semibold">{{ r.type === 'order' ? 'Đơn' : 'Đặt bàn' }} {{ r.data.code }}</h2>
+      <span class="rounded-full px-3.5 py-1.5 text-sm font-semibold"
+        [class]="r.data.status === 'cancelled' ? 'bg-danger-soft text-danger' : 'bg-info-soft text-info'">
+        {{ r.type === 'order' ? orderLabels[r.data.status] : reservationLabels[r.data.status] }}
+      </span>
+    </div>
+
+    <dl class="grid gap-x-8 gap-y-3 text-[15px] sm:grid-cols-2">
+      <div class="flex justify-between gap-3"><dt class="text-muted">Người đặt</dt><dd>{{ r.data.customerName }}</dd></div>
+      <div class="flex justify-between gap-3"><dt class="text-muted">Điện thoại</dt><dd>{{ r.data.phone }}</dd></div>
+      @if (r.type === 'order') {
+      <div class="flex justify-between gap-3"><dt class="text-muted">Đặt lúc</dt><dd>{{ formatDateTime(r.data.createdAt) }}</dd></div>
+      <div class="flex justify-between gap-3"><dt class="text-muted">Lấy tại quán</dt><dd>{{ r.data.pickupAt ? formatDateTime(r.data.pickupAt) : 'Sớm nhất có thể' }}</dd></div>
+      } @else {
+      <div class="flex justify-between gap-3"><dt class="text-muted">Giờ đến</dt><dd>{{ formatDateTime(r.data.startAt) }}</dd></div>
+      <div class="flex justify-between gap-3"><dt class="text-muted">Chỗ ngồi</dt><dd>{{ r.data.guests }} người · {{ r.data.areaName }}</dd></div>
+      }
+      @if (r.data.note) {
+      <div class="flex justify-between gap-3 sm:col-span-2"><dt class="shrink-0 text-muted">Ghi chú</dt><dd class="wrap-anywhere">{{ r.data.note }}</dd></div>
+      }
+    </dl>
+
+    @if (r.type === 'order') {
+    <ul class="divide-y divide-line border-y border-line">
+      @for (item of r.data.items; track $index) {
+      <li class="flex justify-between gap-4 py-3 text-[15px]">
+        <span class="min-w-0">
+          <span class="font-semibold">{{ item.productName }} ×{{ item.quantity }}</span>
+          <span class="block text-sm wrap-anywhere text-muted">{{ item.variantName }}@if (item.note) { · {{ item.note }}}</span>
+        </span>
+        <span class="shrink-0">{{ item.lineTotal | vnd }}</span>
+      </li>
+      }
+    </ul>
+    <p class="flex items-center justify-between font-bold">
+      <span>Tổng cộng</span><span class="text-[22px] text-accent-ink">{{ r.data.total | vnd }}</span>
+    </p>
+    }
+
+    @if (r.data.canCancel) {
+    @if (confirming()) {
+    <div class="flex flex-wrap items-center gap-3">
+      <span class="text-sm">Bạn chắc chắn muốn hủy?</span>
+      <button type="button" class="btn btn-dark h-11 px-5 text-sm" [disabled]="loading()" (click)="cancel(r)">Hủy {{ r.type === 'order' ? 'đơn' : 'đặt bàn' }}</button>
+      <button type="button" class="btn btn-outline h-11 px-5 text-sm" (click)="confirming.set(false)">Giữ lại</button>
+    </div>
+    } @else {
+    <button type="button" class="btn btn-outline h-11 self-start px-5 text-sm" (click)="confirming.set(true)">Hủy {{ r.type === 'order' ? 'đơn' : 'đặt bàn' }}</button>
+    }
+    }
+  </section>
+  }
+</div>

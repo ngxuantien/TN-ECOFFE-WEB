@@ -30,12 +30,11 @@ export class SpaceGallery {
 
     return source.map((t, i) => {
       const first = i === 0;
-      const darkPlaceholder = !t.url && i === source.length - 1;
       return {
         ...t,
         tileClass: [
           first ? 'col-span-2 row-span-2 p-5' : 'p-4',
-          darkPlaceholder ? 'bg-espresso-2 text-on-dark' : 'bg-oat text-ink-2',
+          'bg-oat text-ink-2',
         ].join(' '),
         captionClass: [
           first ? 'font-serif text-[22px]' : '',
