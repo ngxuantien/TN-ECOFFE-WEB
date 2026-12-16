@@ -1,7 +1,18 @@
 @let p = product();
-<a [routerLink]="['/products', p.slug]"
-   class="flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white text-ink transition hover:-translate-y-0.5 hover:border-accent">
-  <span class="relative flex items-center justify-center bg-oat text-muted"
+@if (selectable()) {
+  <button type="button" aria-haspopup="dialog" [disabled]="!p.isAvailable" (click)="selected.emit()"
+          class="flex size-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-line bg-white text-left text-ink transition enabled:hover:-translate-y-0.5 enabled:hover:border-accent disabled:cursor-not-allowed disabled:opacity-60">
+    <ng-container [ngTemplateOutlet]="content" />
+  </button>
+} @else {
+  <a [routerLink]="['/products', p.slug]"
+     class="flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white text-ink transition hover:-translate-y-0.5 hover:border-accent">
+    <ng-container [ngTemplateOutlet]="content" />
+  </a>
+}
+
+<ng-template #content>
+  <span class="relative flex w-full items-center justify-center bg-oat text-muted"
         [class]="isRetail() ? 'aspect-square' : 'aspect-[4/3]'">
     @if (p.imageUrl) {
       <img [src]="p.imageUrl" [alt]="p.name" loading="lazy" class="size-full object-cover" />
@@ -18,10 +29,10 @@
     }
   </span>
 
-  <span class="flex flex-1 flex-col gap-2 p-5">
+  <span class="flex w-full flex-1 flex-col gap-2 p-5">
     @if (isRetail()) {
       <span class="text-[17px] font-semibold">{{ p.name }}</span>
-      <span class="text-[13px] text-muted">{{ p.variantNames.join(' · ') }}</span>
+      <span class="text-[13px] text-muted">{{ variantNames() }}</span>
     } @else {
       <span class="font-serif text-[21px] font-semibold">{{ p.name }}</span>
       <span class="flex-1 text-sm leading-relaxed text-muted">{{ p.shortDescription }}</span>
@@ -31,11 +42,10 @@
         @if (p.hasMultiplePrices) {Từ }{{ p.priceFrom | vnd }}
       </span>
       @if (!isRetail()) {
-        <!-- Chỉ trang trí: cả thẻ đã là link; tách thành nút riêng khi làm giỏ hàng -->
         <span class="flex size-11 items-center justify-center rounded-full bg-roast text-on-dark">
           <lucide-icon name="plus" aria-hidden="true" />
         </span>
       }
     </span>
   </span>
-</a>
+</ng-template>

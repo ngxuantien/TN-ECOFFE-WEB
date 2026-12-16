@@ -4,7 +4,7 @@ import { provideRouter, withComponentInputBinding, withInMemoryScrolling } from 
 import { provideClientHydration, withEventReplay } from '@angular/platform-browser';
 import {
   ArrowDown, ArrowRight, Bean, BookOpen, Calendar, Camera, Clock, Coffee, Handbag,
-  House, Laptop, LucideAngularModule, MapPin, Menu, Phone, Plus, ShoppingCart, X,
+  House, Laptop, LucideAngularModule, MapPin, Menu, Minus, Phone, Plus, ShoppingCart, Trash2, Truck, X,
   User, Users, XCircle, CheckCircle, ChevronRight, ChevronLeft, Search,
 } from 'lucide-angular';
 
@@ -26,7 +26,7 @@ export const appConfig: ApplicationConfig = {
     importProvidersFrom(
       LucideAngularModule.pick({
         ArrowDown, ArrowRight, Bean, BookOpen, Calendar, Camera, Clock, Coffee, Handbag,
-        House, Laptop, MapPin, Menu, Phone, Plus, ShoppingCart, X, Search, User, Users, XCircle, CheckCircle, ChevronRight, ChevronLeft,
+        House, Laptop, MapPin, Menu, Minus, Phone, Plus, ShoppingCart, Trash2, Truck, X, Search, User, Users, XCircle, CheckCircle, ChevronRight, ChevronLeft,
       }),
     ),
   ],

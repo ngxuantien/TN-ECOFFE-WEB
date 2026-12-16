@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { LucideAngularModule } from 'lucide-angular';
+import { CartStore } from '@features/cart/data-access/cart-store';
 
 const ITEMS = [
   { label: 'Trang chủ', path: '/', icon: 'house' },
@@ -22,4 +23,5 @@ const ITEMS = [
 })
 export class MobileBottomNav {
   protected readonly items = ITEMS;
+  protected readonly cart = inject(CartStore);
 }
