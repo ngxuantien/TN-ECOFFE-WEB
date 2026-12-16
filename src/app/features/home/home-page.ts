@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { catchError, of } from 'rxjs';
+import { rxResource } from '@angular/core/rxjs-interop';
 import { Seo } from '@core/seo/seo';
 import { CartStore } from '@features/cart/data-access/cart-store';
 import { ProductSummary } from '@features/catalog/data-access/catalog-models';
@@ -27,12 +26,16 @@ export class HomePage {
   protected readonly cart = inject(CartStore);
   protected readonly selectedProduct = signal<ProductSummary | null>(null);
 
-  /** Khi SSR, Angular chờ request này xong mới trả HTML; lỗi thì các section hiện trạng thái trống */
-  protected readonly home = toSignal(inject(HomeApi).getHome().pipe(catchError(() => of(null))), {
-    initialValue: null,
-  });
+  private readonly homeApi = inject(HomeApi);
+  protected readonly homeRes = rxResource({ stream: () => this.homeApi.getHome() });
+  protected readonly home = computed(() => (this.homeRes.hasValue() ? this.homeRes.value() : null));
 
   protected readonly highlight = computed(() => this.home()?.featuredDrinks[0] ?? null);
+
+  protected retry(): void {
+    this.homeRes.reload();
+    this.store.reload();
+  }
 
   constructor() {
     const seo = inject(Seo);

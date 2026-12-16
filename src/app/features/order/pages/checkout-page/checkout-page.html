@@ -1,26 +1,12 @@
 <div class="container-page flex flex-col gap-6 pt-9 pb-18">
-  @if (order(); as o) {
-  <section class="card mx-auto flex w-full max-w-140 flex-col items-center gap-4 px-6 py-12 text-center" role="status">
-    <span class="flex size-14 items-center justify-center rounded-full bg-roast text-on-dark">
-      <lucide-icon name="check" [size]="26" aria-hidden="true" />
-    </span>
-    <h1 class="page-title">Đã đặt đơn</h1>
-    <p class="text-muted">Mã đơn của bạn</p>
-    <p class="rounded-lg bg-sand px-5 py-2.5 text-2xl font-bold tracking-wider">{{ o.code }}</p>
-    <p class="leading-relaxed text-muted">
-      Lấy tại quán: <b class="text-ink">{{ o.pickupAt ? formatDateTime(o.pickupAt) : 'sớm nhất có thể' }}</b><br />
-      Trả khi lấy hàng: <b class="text-ink">{{ o.total | vnd }}</b>
-    </p>
-    <p class="text-sm text-muted">Bạn lưu lại mã này. Dùng mã và số điện thoại {{ o.phone }} để xem hoặc hủy đơn.</p>
-    <div class="flex flex-wrap justify-center gap-3 pt-2">
-      <a routerLink="/track" [queryParams]="{ code: o.code }" class="btn btn-dark h-12 px-6">Theo dõi đơn</a>
-      <a routerLink="/" class="btn btn-outline h-12 px-6">Về trang chủ</a>
-    </div>
-  </section>
-  } @else {
   <h1 class="page-title">Đặt đơn</h1>
 
-  @if (!cart.ready()) {
+  @if (store.failed()) {
+  <div class="card flex flex-col items-center gap-4 px-6 py-14 text-center" role="alert">
+    <p class="text-muted">Không kết nối được với quán. Kiểm tra mạng rồi thử lại.</p>
+    <button type="button" class="btn btn-dark h-12 px-6" (click)="store.reload()">Thử lại</button>
+  </div>
+  } @else if (!cart.ready()) {
   <div class="h-60 animate-pulse rounded-xl bg-sand"></div>
   } @else if (!cart.lines().length) {
   <div class="card flex flex-col items-center gap-4 px-6 py-14 text-center">
@@ -135,6 +121,5 @@
       </p>
     </aside>
   </form>
-  }
   }
 </div>

@@ -1,17 +1,18 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, linkedSignal, signal } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { LucideAngularModule } from 'lucide-angular';
 import { ApiError } from '@core/api/api-response';
 import { CartApi } from '@features/cart/data-access/cart-api';
 import { CartStore } from '@features/cart/data-access/cart-store';
 import { OrderApi } from '@features/order/data-access/order-api';
-import { Order, PickupSlots } from '@features/order/data-access/order-models';
+import { PickupSlots } from '@features/order/data-access/order-models';
 import { StoreInfoStore } from '@features/store/data-access/store-info-store';
+import { RecentLookups } from '@features/tracking/data-access/recent-lookups';
 import { Field } from '@shared/components/field/field';
 import { VndPipe } from '@shared/pipes/vnd-pipe';
-import { dayName, formatDateTime, listDays, shortDate } from '@shared/utils/date';
+import { dayName, listDays, shortDate } from '@shared/utils/date';
 import { notBlank, phoneValidator } from '@shared/utils/phone';
 
 const PICKUP_DAYS = 8;
@@ -32,11 +33,12 @@ export class CheckoutPage {
   private readonly cartApi = inject(CartApi);
   private readonly orderApi = inject(OrderApi);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly router = inject(Router);
+  private readonly recent = inject(RecentLookups);
   protected readonly store = inject(StoreInfoStore);
   protected readonly cart = inject(CartStore);
 
   protected readonly pickupNow = PICKUP_NOW;
-  protected readonly formatDateTime = formatDateTime;
 
   protected readonly form = inject(FormBuilder).nonNullable.group({
     customerName: ['', [notBlank, Validators.maxLength(100)]],
@@ -88,7 +90,6 @@ export class CheckoutPage {
 
   protected readonly sending = signal(false);
   protected readonly failure = signal('');
-  protected readonly order = signal<Order | null>(null);
 
   protected readonly canSubmit = computed(
     () => !!this.quote() && !this.quoteRes.isLoading() && !this.hasUnavailable() && !!this.time() && !this.sending(),
@@ -118,10 +119,9 @@ export class CheckoutPage {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (order) => {
-          this.sending.set(false);
-          this.order.set(order);
+          this.recent.add(order);
           this.cart.clear();
-          window.scrollTo({ top: 0 });
+          void this.router.navigate(['/track'], { queryParams: { code: order.code, new: 1 }, replaceUrl: true });
         },
         error: (err: unknown) => {
           this.sending.set(false);

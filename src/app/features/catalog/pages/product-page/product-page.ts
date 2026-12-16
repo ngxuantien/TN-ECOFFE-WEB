@@ -3,6 +3,7 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { LucideAngularModule } from 'lucide-angular';
 import { ApiError } from '@core/api/api-response';
+import { ResponseStatus } from '@core/http/response-status';
 import { Seo } from '@core/seo/seo';
 import { CartStore } from '@features/cart/data-access/cart-store';
 import { CatalogApi } from '@features/catalog/data-access/catalog-api';
@@ -48,6 +49,10 @@ export class ProductPage {
 
   constructor() {
     const seo = inject(Seo);
+    const status = inject(ResponseStatus);
+    effect(() => {
+      if (this.notFound()) status.notFound();
+    });
     effect(() => {
       const detail = this.detail();
       if (!detail) return;

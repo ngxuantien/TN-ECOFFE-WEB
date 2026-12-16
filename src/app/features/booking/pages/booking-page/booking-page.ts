@@ -3,14 +3,14 @@ import {
 } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { LucideAngularModule } from 'lucide-angular';
 import { ApiError } from '@core/api/api-response';
 import { BookingApi } from '@features/booking/data-access/booking-api';
-import { Reservation } from '@features/booking/data-access/booking-models';
 import { StoreInfoStore } from '@features/store/data-access/store-info-store';
+import { RecentLookups } from '@features/tracking/data-access/recent-lookups';
 import { Field } from '@shared/components/field/field';
-import { dayName, formatDateTime, listDays, shortDate } from '@shared/utils/date';
+import { dayName, listDays, shortDate } from '@shared/utils/date';
 import { notBlank, phoneValidator } from '@shared/utils/phone';
 
 const BOOKING_DAYS = 8;
@@ -31,14 +31,16 @@ const parseGuests = (value?: string): number => {
 
 @Component({
   selector: 'app-booking-page',
-  imports: [RouterLink, ReactiveFormsModule, LucideAngularModule, Field],
+  imports: [ReactiveFormsModule, LucideAngularModule, Field],
   templateUrl: './booking-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BookingPage {
   private readonly api = inject(BookingApi);
-  private readonly store = inject(StoreInfoStore);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly router = inject(Router);
+  private readonly recent = inject(RecentLookups);
+  protected readonly store = inject(StoreInfoStore);
 
   readonly requestedDate = input<string | undefined>(undefined, { alias: 'date' });
   readonly requestedTime = input<string | undefined>(undefined, { alias: 'time' });
@@ -46,7 +48,6 @@ export class BookingPage {
 
   protected readonly maxGuests = MAX_GUESTS;
   protected readonly shortDate = shortDate;
-  protected readonly formatDateTime = formatDateTime;
 
   protected readonly today = computed(() => this.store.today()?.date ?? '');
   protected readonly days = computed(() =>
@@ -107,7 +108,6 @@ export class BookingPage {
 
   protected readonly sending = signal(false);
   protected readonly failure = signal('');
-  protected readonly reservation = signal<Reservation | null>(null);
 
   protected changeGuests(step: number): void {
     this.guests.update((g) => clampGuests(g + step));
@@ -135,9 +135,8 @@ export class BookingPage {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (reservation) => {
-          this.sending.set(false);
-          this.reservation.set(reservation);
-          window.scrollTo({ top: 0 });
+          this.recent.add(reservation);
+          void this.router.navigate(['/track'], { queryParams: { code: reservation.code, new: 1 }, replaceUrl: true });
         },
         error: (err: unknown) => {
           this.sending.set(false);
