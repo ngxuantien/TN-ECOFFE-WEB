@@ -21,7 +21,6 @@ export class FeaturedProducts {
   readonly categories = input<Category[]>([]);
   readonly featured = input<ProductSummary[]>([]);
   readonly failed = input(false);
-  readonly selected = output<ProductSummary>();
   readonly retry = output<void>();
 
   private readonly failedSlug = signal<string | null>(null);

@@ -1,57 +1,30 @@
 @let p = product();
-@if (selectable()) {
-  <button type="button" aria-haspopup="dialog" [disabled]="soldOut()" (click)="selected.emit()"
-          class="flex size-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-line bg-white text-left text-ink transition enabled:hover:-translate-y-0.5 enabled:hover:border-accent disabled:cursor-not-allowed disabled:opacity-60">
-    <ng-container [ngTemplateOutlet]="content" />
-  </button>
-} @else {
-  <a [routerLink]="['/products', p.slug]"
-     class="flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white text-ink transition hover:-translate-y-0.5 hover:border-accent">
-    <ng-container [ngTemplateOutlet]="content" />
-  </a>
-}
-
-<ng-template #content>
-  <span class="relative flex w-full items-center justify-center bg-oat text-muted"
-        [class]="isRetail() ? 'aspect-square' : 'aspect-[4/3]'">
+<a [routerLink]="['/products', p.slug]"
+   class="flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white text-ink transition hover:-translate-y-0.5 hover:border-accent">
+  <span class="relative flex aspect-[4/3] items-center justify-center bg-oat text-muted">
     @if (p.imageUrl) {
       <img [src]="p.imageUrl" [alt]="p.name" loading="lazy" class="size-full object-cover" />
     } @else {
       <lucide-icon name="camera" [size]="26" aria-hidden="true" />
     }
-    @if (!isRetail()) {
-      <span class="absolute top-3 left-3 rounded-full bg-espresso px-2.5 py-1 text-xs text-on-dark">{{ p.categoryName }}</span>
-    }
-    @if (soldOut()) {
-      <span class="absolute top-3 right-3 rounded-full bg-closed px-2.5 py-1 text-xs text-white">
-        {{ isRetail() ? 'Hết hàng' : 'Tạm hết' }}
-      </span>
-    } @else if (lowStock()) {
-      <span class="absolute top-3 right-3 rounded-full bg-warning-soft px-2.5 py-1 text-xs font-semibold text-warning">
-        Còn {{ lowStock() }}
-      </span>
+    <span class="absolute top-3 left-3 rounded-full bg-espresso px-2.5 py-1 text-xs text-on-dark">{{ p.categoryName }}</span>
+    @if (!p.isAvailable) {
+      <span class="absolute top-3 right-3 rounded-full bg-closed px-2.5 py-1 text-xs text-white">Tạm hết</span>
     } @else if (p.isNew) {
       <span class="absolute top-3 right-3 rounded-full bg-accent px-2.5 py-1 text-xs font-semibold text-espresso">Mới</span>
     }
   </span>
 
-  <span class="flex w-full flex-1 flex-col gap-2 p-5">
-    @if (isRetail()) {
-      <span class="text-[17px] font-semibold">{{ p.name }}</span>
-      <span class="text-[13px] text-muted">{{ variantNames() }}</span>
-    } @else {
-      <span class="font-serif text-[21px] font-semibold">{{ p.name }}</span>
-      <span class="flex-1 text-sm leading-relaxed text-muted">{{ p.shortDescription }}</span>
-    }
+  <span class="flex flex-1 flex-col gap-2 p-5">
+    <span class="font-serif text-[21px] font-semibold">{{ p.name }}</span>
+    <span class="flex-1 text-sm leading-relaxed text-muted">{{ p.shortDescription }}</span>
     <span class="mt-auto flex items-center justify-between pt-2">
       <span class="text-[17px] font-semibold text-accent-ink">
         @if (p.hasMultiplePrices) {Từ }{{ p.priceFrom | vnd }}
       </span>
-      @if (!isRetail()) {
-        <span class="flex size-11 items-center justify-center rounded-full bg-roast text-on-dark">
-          <lucide-icon name="plus" aria-hidden="true" />
-        </span>
-      }
+      <span class="flex size-11 items-center justify-center rounded-full bg-roast text-on-dark">
+        <lucide-icon name="arrow-right" [size]="18" aria-hidden="true" />
+      </span>
     </span>
   </span>
-</ng-template>
+</a>

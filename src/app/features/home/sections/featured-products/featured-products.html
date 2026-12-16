@@ -19,7 +19,7 @@
     @if (items().length) {
       <div class="grid grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-5 aria-busy:opacity-50" [attr.aria-busy]="loading()">
         @for (p of items(); track p.id) {
-          <app-product-card [product]="p" selectable (selected)="selected.emit(p)" />
+          <app-product-card [product]="p" />
         }
       </div>
     } @else if (loading()) {

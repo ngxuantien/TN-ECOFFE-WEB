@@ -43,13 +43,6 @@ export interface ProductDetail {
   related: ProductSummary[];
 }
 
-export interface ProductSelection {
-  product: ProductSummary;
-  variant: ProductVariant;
-  quantity: number;
-  note: string;
-}
-
 export interface ProductQuery {
   kind: ProductKind;
   category?: string;

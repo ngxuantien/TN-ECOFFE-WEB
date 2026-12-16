@@ -1,7 +1,7 @@
 import { afterNextRender, inject, Injectable, signal } from '@angular/core';
 import { BrowserStorage } from '@core/platform/browser-storage';
 
-const STORAGE_KEY = 'tn-ecoffe.recent-lookups.v1';
+const STORAGE_KEY = 'tn-ecoffe.recent-lookups.v2';
 const MAX_ITEMS = 5;
 
 export interface RecentLookup {

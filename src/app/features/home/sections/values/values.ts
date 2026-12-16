@@ -6,7 +6,7 @@ const VALUES = [
   { icon: 'coffee', title: 'Pha phin chậm', text: 'Mỗi ly pha phin riêng khi khách gọi, không pha sẵn theo mẻ.' },
   { icon: 'bean', title: 'Hạt rang mộc', text: 'Rang vừa, không tẩm hương liệu, giữ vị đắng và hậu ngọt tự nhiên.' },
   { icon: 'laptop', title: 'Góc làm việc', text: 'Wifi ổn định, ổ cắm từng bàn, khu yên tĩnh cho người cần tập trung.' },
-  { icon: 'calendar', title: 'Đặt trước, không chờ', text: 'Giữ bàn và gọi món online, tới nơi là có chỗ, có ly.' },
+  { icon: 'calendar', title: 'Đặt trước, không chờ', text: 'Giữ bàn online, quán gọi xác nhận, tới nơi là có chỗ.' },
 ];
 
 @Component({
