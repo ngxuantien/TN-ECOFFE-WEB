@@ -1,7 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { ApiResponse, unwrap } from '@core/api/api-response';
-import { Category, ProductKind, ProductQuery, ProductSummary } from './catalog-models';
+import { Category, ProductDetail, ProductKind, ProductQuery, ProductSummary } from './catalog-models';
 
 @Injectable({ providedIn: 'root' })
 export class CatalogApi {
@@ -9,6 +9,12 @@ export class CatalogApi {
 
   getCategories(kind: ProductKind) {
     return this.http.get<ApiResponse<Category[]>>('/api/categories', {params: {kind}}).pipe(unwrap<Category[]>());
+  }
+
+  getProduct(slug: string) {
+    return this.http
+      .get<ApiResponse<ProductDetail>>(`/api/products/${encodeURIComponent(slug)}`)
+      .pipe(unwrap<ProductDetail>());
   }
 
   getProducts(query: ProductQuery) {

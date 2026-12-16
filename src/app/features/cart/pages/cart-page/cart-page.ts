@@ -83,5 +83,4 @@ export class CartPage {
 
   protected readonly subtotal = computed(() => this.groups().reduce((sum, g) => sum + g.total, 0));
   protected readonly hasUnavailable = computed(() => this.rows().some((r) => !r.buyable));
-  protected readonly hasDrinks = computed(() => this.rows().some((r) => r.kind === 'drink'));
 }

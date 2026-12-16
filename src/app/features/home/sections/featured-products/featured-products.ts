@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, input, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
@@ -20,6 +20,7 @@ export class FeaturedProducts {
 
   readonly categories = input<Category[]>([]);
   readonly featured = input<ProductSummary[]>([]);
+  readonly selected = output<ProductSummary>();
 
   /** null = tab "Nổi bật" (dữ liệu có sẵn từ /api/home) */
   protected readonly activeSlug = signal<string | null>(null);

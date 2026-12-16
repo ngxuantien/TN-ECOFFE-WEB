@@ -1,6 +1,6 @@
 @let p = product();
 @if (selectable()) {
-  <button type="button" aria-haspopup="dialog" [disabled]="!p.isAvailable" (click)="selected.emit()"
+  <button type="button" aria-haspopup="dialog" [disabled]="soldOut()" (click)="selected.emit()"
           class="flex size-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-line bg-white text-left text-ink transition enabled:hover:-translate-y-0.5 enabled:hover:border-accent disabled:cursor-not-allowed disabled:opacity-60">
     <ng-container [ngTemplateOutlet]="content" />
   </button>
@@ -22,8 +22,14 @@
     @if (!isRetail()) {
       <span class="absolute top-3 left-3 rounded-full bg-espresso px-2.5 py-1 text-xs text-on-dark">{{ p.categoryName }}</span>
     }
-    @if (!p.isAvailable) {
-      <span class="absolute top-3 right-3 rounded-full bg-closed px-2.5 py-1 text-xs text-white">Tạm hết</span>
+    @if (soldOut()) {
+      <span class="absolute top-3 right-3 rounded-full bg-closed px-2.5 py-1 text-xs text-white">
+        {{ isRetail() ? 'Hết hàng' : 'Tạm hết' }}
+      </span>
+    } @else if (lowStock()) {
+      <span class="absolute top-3 right-3 rounded-full bg-warning-soft px-2.5 py-1 text-xs font-semibold text-warning">
+        Còn {{ lowStock() }}
+      </span>
     } @else if (p.isNew) {
       <span class="absolute top-3 right-3 rounded-full bg-accent px-2.5 py-1 text-xs font-semibold text-espresso">Mới</span>
     }

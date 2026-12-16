@@ -14,10 +14,12 @@ export interface CardProduct {
   imageUrl: string | null;
   priceFrom: number;
   hasMultiplePrices: boolean;
-  variants: { name: string }[];
+  variants: { name: string; stockQuantity: number | null }[];
   isAvailable: boolean;
   isNew: boolean;
 }
+
+const LOW_STOCK = 5;
 
 @Component({
   selector: 'app-product-card',
@@ -34,4 +36,18 @@ export class ProductCard {
 
   protected readonly isRetail = computed(() => this.layout() === 'retail');
   protected readonly variantNames = computed(() => this.product().variants.map((v) => v.name).join(' · '));
+
+  private readonly stock = computed(() => {
+    const { variants } = this.product();
+    return variants.some((v) => v.stockQuantity === null)
+      ? null
+      : variants.reduce((sum, v) => sum + (v.stockQuantity ?? 0), 0);
+  });
+
+  protected readonly soldOut = computed(() => !this.product().isAvailable || this.stock() === 0);
+
+  protected readonly lowStock = computed(() => {
+    const stock = this.stock();
+    return stock !== null && stock <= LOW_STOCK ? stock : null;
+  });
 }

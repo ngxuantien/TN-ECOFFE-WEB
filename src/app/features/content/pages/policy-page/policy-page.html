@@ -1,0 +1,26 @@
+<div class="container-page flex flex-col gap-8 pt-9 pb-18 lg:flex-row lg:items-start">
+  <nav class="flex gap-2 overflow-x-auto scrollbar-none lg:sticky lg:top-24 lg:w-60 lg:shrink-0 lg:flex-col" aria-label="Chính sách">
+    @for (p of policies(); track p.slug) {
+    <a [routerLink]="['/policies', p.slug]" routerLinkActive="is-active" ariaCurrentWhenActive="page"
+      class="shrink-0 rounded-lg px-3.5 py-2.5 text-[15px] hover:bg-sand aria-[current=page]:bg-roast aria-[current=page]:font-semibold aria-[current=page]:text-on-dark">
+      {{ p.title }}
+    </a>
+    }
+  </nav>
+
+  <article class="min-w-0 max-w-180 flex-1">
+    @if (page(); as p) {
+    <h1 class="page-title">{{ p.title }}</h1>
+    @if (p.summary) {
+    <p class="mt-2 mb-7 text-muted">{{ p.summary }}</p>
+    }
+    <app-rich-text [content]="p.content" />
+    } @else if (pageRes.isLoading()) {
+    <div class="h-60 animate-pulse rounded-xl bg-sand"></div>
+    } @else {
+    <h1 class="text-xl font-semibold">Không tải được trang này</h1>
+    <p class="mt-2 text-muted">Trang có thể đã đổi địa chỉ hoặc kết nối đang có vấn đề.</p>
+    <button type="button" class="btn btn-dark mt-5 h-12 px-6" (click)="pageRes.reload()">Thử lại</button>
+    }
+  </article>
+</div>

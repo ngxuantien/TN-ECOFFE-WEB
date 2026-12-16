@@ -1,15 +1,15 @@
 <div class="container-page flex flex-col gap-6 pt-9 pb-18">
   <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
     <div class="flex flex-col gap-1.5">
-      <h1 class="font-serif text-[clamp(30px,3.6vw,40px)] leading-tight font-semibold">Thực đơn đồ uống</h1>
-      <p class="text-[15px] text-muted">Pha khi bạn đặt. Chọn size, ghi chú ít đá, ít ngọt rồi thêm vào giỏ.</p>
+      <h1 class="font-serif text-[clamp(30px,3.6vw,40px)] leading-tight font-semibold">{{ text().title }}</h1>
+      <p class="text-[15px] text-muted">{{ text().intro }}</p>
     </div>
 
     <div class="relative w-full lg:w-80">
       <span class="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-muted">
         <lucide-icon name="search" [size]="18" class="block" />
       </span>
-      <input #q type="search" maxlength="100" placeholder="Tìm món, ví dụ: bac xiu" aria-label="Tìm món"
+      <input #q type="search" maxlength="100" [placeholder]="text().searchLabel + ', ví dụ: ' + text().example" [attr.aria-label]="text().searchLabel"
         [value]="searchText()" (input)="searchText.set(q.value)"
         class="h-11 w-full rounded-full border border-line bg-white pr-4 pl-10 text-[15px] outline-none focus:border-roast" />
     </div>
@@ -39,12 +39,12 @@
       <div class="mb-4 flex flex-wrap items-center gap-2">
         <p class="mr-auto text-sm text-muted" aria-live="polite">
           @if (!productsRes.error()) {
-          {{ visibleProducts().length }} món
+          {{ visibleProducts().length }} {{ text().unit }}
           }
         </p>
         <button type="button" [attr.aria-pressed]="isNew()" (click)="toggleNew()"
           class="h-10 cursor-pointer rounded-full border border-line bg-white px-4 text-sm aria-pressed:border-roast aria-pressed:bg-roast aria-pressed:font-semibold aria-pressed:text-on-dark">
-          Món mới
+          Mới
         </button>
         <select #s aria-label="Sắp xếp" (change)="changeSort(s.value)"
           class="h-10 cursor-pointer rounded-full border border-line bg-white px-4 text-sm">
@@ -61,7 +61,7 @@
       </div>
       } @else if (productsRes.error()) {
       <div class="rounded-xl border border-line bg-white px-6 py-12 text-center">
-        <p class="text-muted">Không tải được thực đơn. Kiểm tra kết nối rồi thử lại.</p>
+        <p class="text-muted">Không tải được danh sách. Kiểm tra kết nối rồi thử lại.</p>
         <button type="button" (click)="productsRes.reload()"
           class="mt-4 h-10 cursor-pointer rounded-full bg-roast px-5 text-sm font-semibold text-on-dark">
           Thử lại
@@ -72,17 +72,17 @@
       <div [class.opacity-50]="productsRes.isLoading()"
         class="transition-opacity grid grid-cols-[repeat(auto-fill,minmax(230px,1fr))] gap-5">
         @for (p of visibleProducts(); track p.id) {
-        <app-product-card [product]="p" selectable (selected)="selectedProduct.set(p)" />
+        <app-product-card [product]="p" [layout]="kind()" selectable (selected)="selectedProduct.set(p)" />
         }
       </div>
       } @else {
       <p class="rounded-xl border border-line bg-white px-6 py-12 text-center text-muted">
         @if (search()) {
-        Không tìm thấy món nào khớp “{{ search() }}”.
+        Không tìm thấy {{ text().unit }} nào khớp “{{ search() }}”.
         } @else if (isNew()) {
-        Chưa có món mới nào.
+        Chưa có {{ text().unit }} mới nào.
         } @else {
-        Danh mục này chưa có món.
+        Danh mục này chưa có {{ text().unit }}.
         }
       </p>
       }
