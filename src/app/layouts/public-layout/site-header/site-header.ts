@@ -3,6 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { filter } from 'rxjs';
 import { LucideAngularModule } from 'lucide-angular';
+import { CartStore } from '@features/cart/data-access/cart-store';
 import { StoreInfoStore } from '@features/store/data-access/store-info-store';
 
 const NAV_LINKS = [
@@ -22,6 +23,7 @@ const NAV_LINKS = [
 })
 export class SiteHeader {
   protected readonly store = inject(StoreInfoStore);
+  protected readonly cart = inject(CartStore);
   protected readonly links = NAV_LINKS;
   protected readonly menuOpen = signal(false);
 

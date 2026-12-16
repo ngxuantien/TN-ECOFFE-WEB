@@ -1,0 +1,61 @@
+@let p = product();
+<dialog #dialog aria-labelledby="product-dialog-title" (close)="closed.emit()" (click)="closeOnBackdrop($event)"
+    class="mx-auto mt-auto mb-0 max-h-[90dvh] w-full max-w-none overflow-y-auto rounded-t-2xl bg-white text-ink backdrop:bg-black/50 sm:mb-auto sm:max-w-md sm:rounded-2xl">
+    <form class="flex flex-col gap-5 p-5 sm:p-6" (submit)="$event.preventDefault(); submit()">
+        <div class="flex items-start gap-4">
+            <div class="flex flex-1 flex-col gap-1">
+                <h2 id="product-dialog-title" class="font-serif text-2xl font-semibold">{{ p.name }}</h2>
+                <p class="text-sm text-muted">{{ p.shortDescription }}</p>
+            </div>
+            <button type="button" aria-label="Đóng" (click)="close()"
+                class="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full hover:bg-sand">
+                <lucide-icon name="x" [size]="20" />
+            </button>
+        </div>
+
+        @if (p.variants.length > 1) {
+        <fieldset>
+            <legend class="mb-2 text-sm font-semibold">Size</legend>
+            <div class="grid grid-cols-2 gap-2">
+                @for (v of p.variants; track v.id) {
+                <label
+                    class="flex min-h-12 cursor-pointer items-center justify-between gap-2 rounded-lg border border-line px-4 text-[15px] has-checked:border-roast has-checked:bg-sand has-checked:font-semibold has-focus-visible:outline-2 has-focus-visible:outline-accent">
+                    <input type="radio" name="variant" class="sr-only" [checked]="variant()?.id === v.id"
+                        (change)="variant.set(v)" />
+                    <span>{{ v.name }}</span>
+                    <span>{{ v.price | vnd }}</span>
+                </label>
+                }
+            </div>
+        </fieldset>
+        }
+
+        <div class="flex flex-col gap-2">
+            <label for="product-dialog-note" class="text-sm font-semibold">Ghi chú</label>
+            <textarea #n id="product-dialog-note" rows="2" maxlength="200" placeholder="Ví dụ: ít đá, ít ngọt"
+                (input)="note.set(n.value)"
+                class="resize-none rounded-lg border border-line px-4 py-3 text-base outline-none focus:border-roast"></textarea>
+        </div>
+
+        <div class="flex items-center justify-between">
+            <span class="text-sm font-semibold">Số lượng</span>
+            <div class="flex items-center gap-2">
+                <button type="button" aria-label="Giảm số lượng" [disabled]="quantity() === 1"
+                    (click)="changeQuantity(-1)"
+                    class="flex size-11 cursor-pointer items-center justify-center rounded-full border border-line disabled:cursor-not-allowed disabled:opacity-40">
+                    <lucide-icon name="minus" [size]="18" />
+                </button>
+                <span class="w-8 text-center font-semibold" aria-live="polite">{{ quantity() }}</span>
+                <button type="button" aria-label="Tăng số lượng" [disabled]="quantity() === maxQuantity"
+                    (click)="changeQuantity(1)"
+                    class="flex size-11 cursor-pointer items-center justify-center rounded-full border border-line disabled:cursor-not-allowed disabled:opacity-40">
+                    <lucide-icon name="plus" [size]="18" />
+                </button>
+            </div>
+        </div>
+
+        <button type="submit" [disabled]="!variant()" class="btn btn-dark h-13 w-full">
+            Thêm vào giỏ · {{ total() | vnd }}
+        </button>
+    </form>
+</dialog>

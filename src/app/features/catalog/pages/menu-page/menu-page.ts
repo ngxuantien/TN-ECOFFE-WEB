@@ -1,11 +1,13 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
 import { rxResource, takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { Params, Router } from '@angular/router';
 import { LucideAngularModule } from 'lucide-angular';
 import { catchError, debounceTime, of } from 'rxjs';
 import { CatalogApi } from '@features/catalog/data-access/catalog-api';
 import { ProductSort, ProductSummary } from '@features/catalog/data-access/catalog-models';
+import { ProductDialog } from '@shared/components/product-dialog/product-dialog';
 import { ProductCard } from '@shared/components/product-card/product-card';
+import { CartStore } from '@features/cart/data-access/cart-store';
 
 const SORT_OPTIONS: { value: ProductSort; label: string }[] = [
   { value: 'default', label: 'Theo danh mục' },
@@ -18,12 +20,13 @@ const parseSort = (value?: string): ProductSort =>
 
 @Component({
   selector: 'app-menu-page',
-  imports: [ProductCard, LucideAngularModule],
+  imports: [ProductCard, ProductDialog, LucideAngularModule],
   templateUrl: './menu-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MenuPage {
   private readonly catalogApi = inject(CatalogApi);
+  protected readonly cart = inject(CartStore);
   private readonly router = inject(Router);
 
   readonly category = input(null, { transform: (v?: string) => v || null });
@@ -32,6 +35,7 @@ export class MenuPage {
   readonly sort = input('default', { transform: parseSort });
 
   protected readonly sortOptions = SORT_OPTIONS;
+  protected readonly selectedProduct = signal<ProductSummary | null>(null);
 
   protected readonly searchText = linkedSignal<string, string>({
     source: this.search,

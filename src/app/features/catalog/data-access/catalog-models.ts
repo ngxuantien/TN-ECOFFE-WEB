@@ -7,6 +7,13 @@ export interface Category {
   slug: string;
 }
 
+export interface ProductVariant {
+  id: string;
+  name: string;
+  price: number;
+  isDefault: boolean;
+}
+
 export interface ProductSummary {
   id: string;
   kind: ProductKind;
@@ -18,9 +25,16 @@ export interface ProductSummary {
   imageUrl: string | null;
   priceFrom: number;
   hasMultiplePrices: boolean;
-  variantNames: string[];
+  variants: ProductVariant[];
   isAvailable: boolean;
   isNew: boolean;
+}
+
+export interface ProductSelection {
+  product: ProductSummary;
+  variant: ProductVariant;
+  quantity: number;
+  note: string;
 }
 
 export interface ProductQuery {
