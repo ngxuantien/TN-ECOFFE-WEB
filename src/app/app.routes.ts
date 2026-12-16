@@ -12,28 +12,11 @@ export const routes: Routes = [
       {
         path: 'menu',
         title: withStoreName('Thực đơn'),
-        data: { kind: 'drink' },
-        loadComponent: () => import('@features/catalog/pages/product-list-page/product-list-page').then((m) => m.ProductListPage),
-      },
-      {
-        path: 'shop',
-        title: withStoreName('Cửa hàng'),
-        data: { kind: 'retail' },
         loadComponent: () => import('@features/catalog/pages/product-list-page/product-list-page').then((m) => m.ProductListPage),
       },
       {
         path: 'products/:slug',
         loadComponent: () => import('@features/catalog/pages/product-page/product-page').then((m) => m.ProductPage),
-      },
-      {
-        path: 'cart',
-        title: withStoreName('Giỏ hàng'),
-        loadComponent: () => import('@features/cart/pages/cart-page/cart-page').then((m) => m.CartPage),
-      },
-      {
-        path: 'checkout',
-        title: withStoreName('Đặt đơn'),
-        loadComponent: () => import('@features/order/pages/checkout-page/checkout-page').then((m) => m.CheckoutPage),
       },
       {
         path: 'booking',
@@ -42,13 +25,8 @@ export const routes: Routes = [
       },
       {
         path: 'track',
-        title: withStoreName('Tra cứu'),
+        title: withStoreName('Tra cứu đặt bàn'),
         loadComponent: () => import('@features/tracking/pages/track-page/track-page').then((m) => m.TrackPage),
-      },
-      {
-        path: 'about',
-        title: withStoreName('Giới thiệu'),
-        loadComponent: () => import('@features/content/pages/about-page/about-page').then((m) => m.AboutPage),
       },
       {
         path: 'policies/:slug',

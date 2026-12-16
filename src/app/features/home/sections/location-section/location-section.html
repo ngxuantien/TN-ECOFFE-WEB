@@ -30,6 +30,7 @@
             <div><dt class="font-semibold">Địa chỉ</dt><dd class="text-muted">{{ address }}</dd></div>
           </div>
         }
+        @if (week().length) {
         <div class="flex items-start gap-3.5">
           <lucide-icon name="clock" [size]="22" class="text-accent-ink" aria-hidden="true" />
           <div>
@@ -39,6 +40,7 @@
             }
           </div>
         </div>
+        }
         @if (info()?.phone; as phone) {
           <div class="flex items-start gap-3.5">
             <lucide-icon name="phone" [size]="22" class="text-accent-ink" aria-hidden="true" />

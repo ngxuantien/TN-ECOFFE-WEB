@@ -1,27 +1,15 @@
 <div class="container-page flex flex-col gap-6 pt-9 pb-18">
-  @if (reservation(); as r) {
-  <section class="card mx-auto flex w-full max-w-140 flex-col items-center gap-4 px-6 py-12 text-center" role="status">
-    <span class="flex size-14 items-center justify-center rounded-full bg-roast text-on-dark">
-      <lucide-icon name="check" [size]="26" aria-hidden="true" />
-    </span>
-    <h1 class="page-title">Đã gửi yêu cầu</h1>
-    <p class="text-muted">Mã đặt bàn của bạn</p>
-    <p class="rounded-lg bg-sand px-5 py-2.5 text-2xl font-bold tracking-wider">{{ r.code }}</p>
-    <p class="leading-relaxed text-muted">
-      <b class="text-ink">{{ formatDateTime(r.startAt) }}</b> · {{ r.guests }} người · {{ r.areaName }}<br />
-      Quán sẽ gọi số {{ r.phone }} để xác nhận.
-    </p>
-    <div class="flex flex-wrap justify-center gap-3 pt-2">
-      <a routerLink="/track" [queryParams]="{ code: r.code }" class="btn btn-dark h-12 px-6">Xem trạng thái</a>
-      <a routerLink="/menu" class="btn btn-outline h-12 px-6">Xem thực đơn</a>
-    </div>
-  </section>
-  } @else {
   <div class="flex flex-col gap-1.5">
     <h1 class="page-title">Đặt bàn</h1>
     <p class="text-[15px] text-muted">Chọn ngày, giờ, số người và khu vực. Quán sẽ gọi điện xác nhận.</p>
   </div>
 
+  @if (store.failed()) {
+  <div class="card flex flex-col items-center gap-4 px-6 py-14 text-center" role="alert">
+    <p class="text-muted">Không kết nối được với quán. Kiểm tra mạng rồi thử lại.</p>
+    <button type="button" class="btn btn-dark h-12 px-6" (click)="store.reload()">Thử lại</button>
+  </div>
+  } @else {
   <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-6 lg:flex-row lg:items-start" novalidate>
     <div class="flex min-w-0 flex-1 flex-col gap-4.5">
       <section class="card flex flex-col gap-4 p-5">

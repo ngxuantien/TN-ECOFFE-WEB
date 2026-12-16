@@ -4,7 +4,6 @@ import { GalleryImage } from '@features/content/data-access/content-models';
 export interface HomeData {
   drinkCategories: Category[];
   featuredDrinks: ProductSummary[];
-  featuredRetail: ProductSummary[];
   gallery: GalleryImage[];
   drinkCount: number;
 }

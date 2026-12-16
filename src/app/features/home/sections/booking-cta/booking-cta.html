@@ -8,7 +8,7 @@
     <form class="flex flex-wrap items-end gap-4 rounded-2xl border border-line bg-white p-6" (submit)="submit($event)">
       <label class="flex flex-[1_1_180px] flex-col gap-2 text-[13px] text-muted">
         Ngày
-        <input type="date" required [value]="date()" [min]="today()?.date ?? ''" (change)="date.set(valueOf($event))"
+        <input type="date" [disabled]="!minDate()" [value]="date()" [min]="minDate()" [max]="maxDate()" (change)="date.set(valueOf($event))"
                class="h-13 rounded-lg border border-line bg-white px-3.5 text-[15px] text-ink" />
       </label>
       <label class="flex flex-[1_1_180px] flex-col gap-2 text-[13px] text-muted">
@@ -18,7 +18,7 @@
           @for (slot of slots(); track slot) {
             <option [value]="slot" [selected]="slot === time()">{{ slot }}</option>
           } @empty {
-            <option>Quán nghỉ ngày này</option>
+            <option>{{ emptyLabel() }}</option>
           }
         </select>
       </label>
@@ -31,8 +31,7 @@
           }
         </select>
       </label>
-      <!-- Ô "Khu vực" thêm sau migration AddReservations (bảng floor_areas) -->
-      <button type="submit" class="btn btn-accent h-13 flex-[1_1_220px] px-6" [disabled]="!time()">Tiếp tục đặt bàn</button>
+      <button type="submit" class="btn btn-accent h-13 flex-[1_1_220px] px-6">Tiếp tục đặt bàn</button>
     </form>
   </div>
 </section>

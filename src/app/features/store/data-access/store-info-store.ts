@@ -1,6 +1,5 @@
 import { computed, inject, Injectable } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { catchError, of } from 'rxjs';
+import { rxResource } from '@angular/core/rxjs-interop';
 import { StoreApi } from './store-api';
 
 /** Thông tin quán dùng chung cho header, footer, trang chủ...
@@ -9,8 +8,10 @@ import { StoreApi } from './store-api';
 export class StoreInfoStore {
   private readonly api = inject(StoreApi);
 
-  /** null khi chưa tải xong hoặc lỗi: giao diện vẫn hiện được, chỉ thiếu thông tin quán */
-  readonly overview = toSignal(this.api.getOverview().pipe(catchError(() => of(null))), { initialValue: null });
+  private readonly overviewRes = rxResource({ stream: () => this.api.getOverview() });
+
+  readonly overview = computed(() => (this.overviewRes.hasValue() ? this.overviewRes.value() : null));
+  readonly failed = computed(() => !!this.overviewRes.error());
 
   readonly info = computed(() => this.overview()?.info ?? null);
   readonly today = computed(() => this.overview()?.today ?? null);
@@ -26,4 +27,8 @@ export class StoreInfoStore {
     const digits = value.replace(/\D/g, '');
     return digits ? `https://zalo.me/${digits}` : null;
   });
+
+  reload(): void {
+    this.overviewRes.reload();
+  }
 }

@@ -17,9 +17,12 @@
     <app-rich-text [content]="p.content" />
     } @else if (pageRes.isLoading()) {
     <div class="h-60 animate-pulse rounded-xl bg-sand"></div>
+    } @else if (notFound()) {
+    <h1 class="text-xl font-semibold">Không có trang này</h1>
+    <p class="mt-2 text-muted">Trang có thể đã đổi địa chỉ. Bạn chọn một mục khác trong danh sách.</p>
     } @else {
     <h1 class="text-xl font-semibold">Không tải được trang này</h1>
-    <p class="mt-2 text-muted">Trang có thể đã đổi địa chỉ hoặc kết nối đang có vấn đề.</p>
+    <p class="mt-2 text-muted">Kiểm tra kết nối rồi thử lại.</p>
     <button type="button" class="btn btn-dark mt-5 h-12 px-6" (click)="pageRes.reload()">Thử lại</button>
     }
   </article>

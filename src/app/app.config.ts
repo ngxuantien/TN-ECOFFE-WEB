@@ -3,9 +3,9 @@ import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/
 import { provideRouter, withComponentInputBinding, withInMemoryScrolling } from '@angular/router';
 import { provideClientHydration, withEventReplay } from '@angular/platform-browser';
 import {
-  ArrowDown, ArrowRight, Bean, BookOpen, Calendar, Camera, Check, Clock, Coffee, Handbag,
-  House, Laptop, LucideAngularModule, MapPin, Menu, Minus, Phone, Plus, ShoppingCart, Trash2, Truck, X,
-  User, Users, XCircle, CheckCircle, ChevronRight, ChevronLeft, Search,
+  ArrowDown, ArrowRight, Bean, BookOpen, Calendar, Camera, Check, Clock, Coffee,
+  House, Laptop, LucideAngularModule, MapPin, Menu, Minus, Phone, Plus, X,
+  ChevronRight, Search,
 } from 'lucide-angular';
 
 import { routes } from './app.routes';
@@ -25,8 +25,8 @@ export const appConfig: ApplicationConfig = {
     provideClientHydration(withEventReplay()),
     importProvidersFrom(
       LucideAngularModule.pick({
-        ArrowDown, ArrowRight, Bean, BookOpen, Calendar, Camera, Check, Clock, Coffee, Handbag,
-        House, Laptop, MapPin, Menu, Minus, Phone, Plus, ShoppingCart, Trash2, Truck, X, Search, User, Users, XCircle, CheckCircle, ChevronRight, ChevronLeft,
+        ArrowDown, ArrowRight, Bean, BookOpen, Calendar, Camera, Check, Clock, Coffee,
+        House, Laptop, MapPin, Menu, Minus, Phone, Plus, X, Search, ChevronRight,
       }),
     ),
   ],
