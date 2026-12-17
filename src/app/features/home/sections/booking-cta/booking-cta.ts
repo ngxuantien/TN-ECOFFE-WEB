@@ -3,7 +3,6 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { BookingApi } from '@features/booking/data-access/booking-api';
 import { TodayHours } from '@features/store/data-access/store-models';
-import { SectionHeading } from '@shared/components/section-heading/section-heading';
 import { addDays } from '@shared/utils/date';
 
 const MAX_DAYS_AHEAD = 7;
@@ -11,7 +10,6 @@ const PREFERRED_TIME = '19:00';
 
 @Component({
   selector: 'app-booking-cta',
-  imports: [SectionHeading],
   templateUrl: './booking-cta.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

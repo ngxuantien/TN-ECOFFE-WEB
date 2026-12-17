@@ -75,13 +75,14 @@ export class BookingPage {
     }));
   });
 
-  protected readonly time = linkedSignal<{ time: string; available: boolean }[], string>({
-    source: this.slots,
-    computation: (slots, previous) => {
-      const wanted = previous?.value || this.requestedTime();
-      return slots.some((s) => s.time === wanted && s.available) ? wanted! : '';
-    },
+  protected readonly chosenTime = linkedSignal(() => this.requestedTime() ?? '');
+  protected readonly time = computed(() => {
+    const chosen = this.chosenTime();
+    return this.slots().some((s) => s.time === chosen && s.available) ? chosen : '';
   });
+  protected readonly unavailableTime = computed(() =>
+    this.slots().length && !this.time() ? this.chosenTime() : '',
+  );
 
   protected readonly areas = computed(() => {
     const seats = new Map(this.slots().find((s) => s.time === this.time())?.areas.map((a) => [a.areaId, a.remaining]));
@@ -91,12 +92,10 @@ export class BookingPage {
     });
   });
 
-  protected readonly areaId = linkedSignal<{ id: string; available: boolean }[], string>({
-    source: this.areas,
-    computation: (areas, previous) => {
-      const kept = areas.find((a) => a.id === previous?.value && a.available);
-      return kept?.id ?? areas.find((a) => a.available)?.id ?? '';
-    },
+  protected readonly chosenAreaId = signal('');
+  protected readonly areaId = computed(() => {
+    const chosen = this.chosenAreaId();
+    return this.areas().find((a) => a.available && (!chosen || a.id === chosen))?.id ?? '';
   });
   protected readonly area = computed(() => this.areas().find((a) => a.id === this.areaId()) ?? null);
 

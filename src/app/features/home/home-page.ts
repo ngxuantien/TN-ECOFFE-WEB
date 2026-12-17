@@ -4,16 +4,14 @@ import { Seo } from '@core/seo/seo';
 import { StoreInfoStore } from '@features/store/data-access/store-info-store';
 import { HomeApi } from './data-access/home-api';
 import { Hero } from './sections/hero/hero';
-import { Story } from './sections/story/story';
-import { Values } from './sections/values/values';
-import { FeaturedProducts } from './sections/featured-products/featured-products';
 import { SpaceGallery } from './sections/space-gallery/space-gallery';
-import { BookingCta } from './sections/booking-cta/booking-cta';
 import { LocationSection } from './sections/location-section/location-section';
+import { MenuBoard } from './sections/menu-board/menu-board';
+import { BrewSteps } from './sections/brew-steps/brew-steps';
 
 @Component({
   selector: 'app-home-page',
-  imports: [Hero, Story, Values, FeaturedProducts, SpaceGallery, BookingCta, LocationSection],
+  imports: [Hero, SpaceGallery, LocationSection, MenuBoard, BrewSteps],
   templateUrl: './home-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -23,13 +21,6 @@ export class HomePage {
   private readonly homeApi = inject(HomeApi);
   protected readonly homeRes = rxResource({ stream: () => this.homeApi.getHome() });
   protected readonly home = computed(() => (this.homeRes.hasValue() ? this.homeRes.value() : null));
-
-  protected readonly highlight = computed(() => this.home()?.featuredDrinks[0] ?? null);
-
-  protected retry(): void {
-    this.homeRes.reload();
-    this.store.reload();
-  }
 
   constructor() {
     const seo = inject(Seo);

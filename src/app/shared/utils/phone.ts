@@ -1,8 +1,9 @@
 import { AbstractControl, ValidationErrors } from '@angular/forms';
 
+export const normalizePhone = (value: string) => value.replace(/[\s.\-()]/g, '').replace(/^\+84/, '0');
+
 export function phoneValidator(control: AbstractControl<string>): ValidationErrors | null {
-  const compact = control.value.replace(/[\s.\-()]/g, '').replace(/^\+84/, '0');
-  return /^0\d{9}$/.test(compact) ? null : { phone: true };
+  return /^0\d{9}$/.test(normalizePhone(control.value)) ? null : { phone: true };
 }
 
 export function notBlank(control: AbstractControl<string>): ValidationErrors | null {

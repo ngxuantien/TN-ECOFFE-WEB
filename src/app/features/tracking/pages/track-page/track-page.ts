@@ -1,22 +1,19 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, input, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { FormBuilder, FormControl, ReactiveFormsModule } from '@angular/forms';
 import { LucideAngularModule } from 'lucide-angular';
-import { Observable } from 'rxjs';
 import { ApiError } from '@core/api/api-response';
 import { BookingApi } from '@features/booking/data-access/booking-api';
-import { Reservation, RESERVATION_STATUS_LABELS } from '@features/booking/data-access/booking-models';
-import { RecentLookup, RecentLookups } from '@features/tracking/data-access/recent-lookups';
+import { ReservationSummary, RESERVATION_STATUS_LABELS } from '@features/booking/data-access/booking-models';
+import { RecentLookups } from '@features/tracking/data-access/recent-lookups';
 import { Field } from '@shared/components/field/field';
 import { formatDateTime } from '@shared/utils/date';
-import { notBlank, phoneValidator } from '@shared/utils/phone';
-
-const MESSAGES = {
-  code: 'Vui lòng nhập mã.',
-  phone: 'Số điện thoại gồm 10 số, bắt đầu bằng 0.',
-};
+import { normalizePhone, phoneValidator } from '@shared/utils/phone';
 
 const normalizeCode = (code: string) => code.trim().replace(/^#/, '').toUpperCase();
+
+const messageOf = (err: unknown) =>
+  err instanceof ApiError ? err.message : 'Đã có lỗi xảy ra, vui lòng thử lại.';
 
 @Component({
   selector: 'app-track-page',
@@ -35,44 +32,52 @@ export class TrackPage {
   protected readonly statusLabels = RESERVATION_STATUS_LABELS;
   protected readonly formatDateTime = formatDateTime;
 
-  protected readonly form = inject(FormBuilder).nonNullable.group({
-    code: ['', notBlank],
-    phone: ['', phoneValidator],
-  });
+  protected readonly form = inject(FormBuilder).nonNullable.group({ phone: ['', phoneValidator] });
+  protected readonly cancelCode = new FormControl('', { nonNullable: true });
 
   protected readonly loading = signal(false);
   protected readonly failure = signal('');
-  protected readonly confirming = signal(false);
-  protected readonly result = signal<Reservation | null>(null);
+  protected readonly cancelFailure = signal('');
+  protected readonly searchedPhone = signal('');
+  protected readonly results = signal<ReservationSummary[] | null>(null);
+  protected readonly cancelling = signal<ReservationSummary | null>(null);
+  private readonly bannerHidden = signal(false);
 
-  protected readonly newCode = computed(() => {
-    const code = this.justCreated() ? this.code() : undefined;
-    const current = this.result();
-    return current && (current.code !== code || current.status === 'cancelled') ? undefined : code;
+  protected readonly newCode = computed(() =>
+    this.justCreated() && !this.bannerHidden() ? this.code() : undefined,
+  );
+  protected readonly recentPhones = computed(() => [...new Set(this.recent.items().map((item) => item.phone))]);
+  protected readonly savedCode = computed(() => {
+    const ending = this.cancelling()?.codeEnding;
+    const saved = this.recent.items().find(
+      (item) => ending && item.phone === this.searchedPhone() && item.code.endsWith(ending),
+    );
+    return saved?.code ?? '';
   });
 
-  private searched = false;
+  private openedFromLink = false;
 
   constructor() {
     effect(() => {
-      const code = this.code();
-      if (code) this.form.controls.code.setValue(code);
-    });
-
-    effect(() => {
       const code = normalizeCode(this.code() ?? '');
       const saved = this.recent.items().find((item) => item.code === code);
-      if (saved && !this.searched) untracked(() => this.open(saved));
+      if (!saved || this.openedFromLink) return;
+
+      this.openedFromLink = true;
+      untracked(() => {
+        this.form.setValue({ phone: saved.phone });
+        this.load(saved.phone);
+      });
     });
   }
 
-  protected error(name: keyof typeof MESSAGES): string | null {
-    const control = this.form.controls[name];
-    return control.touched && control.invalid ? MESSAGES[name] : null;
+  protected phoneError(): string | null {
+    const { touched, invalid } = this.form.controls.phone;
+    return touched && invalid ? 'Số điện thoại gồm 10 số, bắt đầu bằng 0.' : null;
   }
 
-  protected open({ code, phone }: RecentLookup): void {
-    this.form.setValue({ code, phone });
+  protected open(phone: string): void {
+    this.form.setValue({ phone });
     this.search();
   }
 
@@ -80,30 +85,64 @@ export class TrackPage {
     this.form.markAllAsTouched();
     if (this.form.invalid || this.loading()) return;
 
-    this.searched = true;
-    const { code, phone } = this.form.getRawValue();
-    this.result.set(null);
-    this.run(this.bookingApi.lookup(normalizeCode(code), phone));
+    this.openedFromLink = true;
+    this.bannerHidden.set(true);
+    this.load(normalizePhone(this.form.getRawValue().phone));
   }
 
-  protected cancel({ code, phone }: Reservation): void {
-    this.run(this.bookingApi.cancel(code, phone));
+  protected askCancel(reservation: ReservationSummary | null): void {
+    this.cancelling.set(reservation);
+    this.cancelFailure.set('');
+    this.cancelCode.reset();
   }
 
-  private run(request: Observable<Reservation>): void {
+  protected cancel(): void {
+    const code = this.savedCode() || normalizeCode(this.cancelCode.value);
+    const ending = this.cancelling()?.codeEnding;
+    if (this.loading() || !ending) return;
+    if (!code.endsWith(ending)) {
+      this.cancelFailure.set(`Mã của lượt này kết thúc bằng ${ending}. Bạn kiểm tra lại nhé.`);
+      return;
+    }
+
+    const phone = this.searchedPhone();
+    this.loading.set(true);
+    this.cancelFailure.set('');
+    this.bookingApi
+      .cancel(code, phone)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          if (code === normalizeCode(this.code() ?? '')) this.bannerHidden.set(true);
+          this.load(phone);
+        },
+        error: (err: unknown) => {
+          this.loading.set(false);
+          this.cancelFailure.set(messageOf(err));
+        },
+      });
+  }
+
+  private load(phone: string): void {
     this.loading.set(true);
     this.failure.set('');
-    this.confirming.set(false);
-    request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (reservation) => {
-        this.loading.set(false);
-        this.result.set(reservation);
-        this.recent.add(reservation);
-      },
-      error: (err: unknown) => {
-        this.loading.set(false);
-        this.failure.set(err instanceof ApiError ? err.message : 'Đã có lỗi xảy ra, vui lòng thử lại.');
-      },
-    });
+    this.askCancel(null);
+    if (phone !== this.searchedPhone()) this.results.set(null);
+    this.searchedPhone.set(phone);
+
+    this.bookingApi
+      .lookup(phone)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (reservations) => {
+          this.loading.set(false);
+          this.results.set(reservations);
+        },
+        error: (err: unknown) => {
+          this.loading.set(false);
+          this.results.set(null);
+          this.failure.set(messageOf(err));
+        },
+      });
   }
 }
