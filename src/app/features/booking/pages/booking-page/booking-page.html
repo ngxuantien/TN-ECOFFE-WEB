@@ -52,12 +52,15 @@
         } @else {
         <div class="grid grid-cols-[repeat(auto-fill,minmax(76px,1fr))] gap-2" role="group" aria-label="Chọn giờ">
           @for (s of slots(); track s.time) {
-          <button type="button" [disabled]="!s.available" [attr.aria-pressed]="time() === s.time" (click)="time.set(s.time)"
+          <button type="button" [disabled]="!s.available" [attr.aria-pressed]="time() === s.time" (click)="chosenTime.set(s.time)"
             class="h-11 cursor-pointer rounded-lg border border-line text-[15px] disabled:cursor-not-allowed disabled:text-muted disabled:line-through disabled:opacity-50 aria-pressed:border-roast aria-pressed:bg-roast aria-pressed:font-semibold aria-pressed:text-on-dark">
             {{ s.time }}
           </button>
           }
         </div>
+        @if (unavailableTime(); as t) {
+        <p class="text-sm text-danger" role="status">Giờ {{ t }} không đặt được cho ngày và số người này. Bạn chọn giờ khác nhé.</p>
+        }
         <p class="text-[13px] text-muted">Giờ gạch ngang không còn đủ chỗ. Mỗi lượt giữ bàn {{ availability()?.durationMinutes }} phút.</p>
         }
       </section>
@@ -69,7 +72,7 @@
         } @else {
         <div class="grid gap-3 sm:grid-cols-3" role="group" aria-label="Chọn khu vực">
           @for (a of areas(); track a.id) {
-          <button type="button" [disabled]="!a.available" [attr.aria-pressed]="areaId() === a.id" (click)="areaId.set(a.id)"
+          <button type="button" [disabled]="!a.available" [attr.aria-pressed]="areaId() === a.id" (click)="chosenAreaId.set(a.id)"
             class="flex cursor-pointer flex-col gap-1 rounded-lg border border-line p-4 text-left disabled:cursor-not-allowed disabled:opacity-50 aria-pressed:border-roast aria-pressed:bg-sand">
             <span class="font-semibold">{{ a.name }}</span>
             <span class="text-[13px] text-muted">{{ a.description }}</span>
@@ -77,6 +80,9 @@
           </button>
           }
         </div>
+        @if (!areaId()) {
+        <p class="text-sm text-danger" role="status">Khu vực bạn chọn không đủ chỗ lúc này. Bạn chọn khu vực hoặc giờ khác nhé.</p>
+        }
         }
       </section>
 
@@ -110,7 +116,7 @@
       <button type="submit" class="btn btn-dark h-13 w-full" [disabled]="!areaId() || sending()">
         {{ sending() ? 'Đang gửi…' : 'Gửi yêu cầu đặt bàn' }}
       </button>
-      <p class="text-[13px] leading-relaxed text-muted">Đây là yêu cầu giữ chỗ, bàn được chốt khi quán gọi xác nhận. Bạn tự hủy được ở trang Tra cứu.</p>
+      <p class="text-[13px] leading-relaxed text-muted">Đây là yêu cầu giữ chỗ, bàn được chốt khi quán gọi xác nhận. Bạn xem lại hoặc hủy ở trang Tra cứu bằng số điện thoại này.</p>
     </aside>
   </form>
   }

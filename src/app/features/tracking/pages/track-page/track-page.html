@@ -4,36 +4,32 @@
     <span class="flex size-14 items-center justify-center rounded-full bg-roast text-on-dark">
       <lucide-icon name="check" [size]="26" aria-hidden="true" />
     </span>
-    <p class="title-2">Đã gửi yêu cầu đặt bàn</p>
+    <p class="title-2 text-balance">Đã gửi yêu cầu đặt bàn</p>
     <p class="rounded-lg bg-sand px-5 py-2.5 text-2xl font-bold tracking-wider">{{ newCode }}</p>
     <p class="max-w-120 leading-relaxed text-muted">
-      Quán sẽ gọi điện xác nhận. Mã này được nhớ trên trình duyệt đang dùng. Muốn xem ở máy khác, bạn lưu lại mã và nhập
-      cùng số điện thoại.
+      Quán sẽ gọi điện xác nhận. Muốn xem lại, bạn chỉ cần nhập số điện thoại. Giữ mã này để hủy bàn từ máy khác.
     </p>
   </section>
   }
 
   <div class="flex flex-col gap-1.5">
     <h1 class="page-title">Tra cứu đặt bàn</h1>
-    <p class="text-[15px] text-muted">Nhập mã bạn nhận được khi đặt và số điện thoại đã dùng.</p>
+    <p class="text-[15px] text-muted">Nhập số điện thoại bạn đã dùng khi đặt bàn.</p>
   </div>
 
-  <form [formGroup]="form" (ngSubmit)="search()" class="card grid items-start gap-4 p-5 sm:grid-cols-[1fr_1fr_auto]" novalidate>
-    <app-field label="Mã đặt bàn" [error]="error('code')">
-      <input type="text" formControlName="code" autocomplete="off" maxlength="20" placeholder="DB…" class="form-input uppercase placeholder:normal-case" />
-    </app-field>
-    <app-field label="Số điện thoại" [error]="error('phone')">
+  <form [formGroup]="form" (ngSubmit)="search()" class="card grid items-start gap-4 p-5 sm:max-w-150 sm:grid-cols-[1fr_auto]" novalidate>
+    <app-field label="Số điện thoại" [error]="phoneError()">
       <input type="tel" formControlName="phone" autocomplete="tel" maxlength="20" class="form-input" />
     </app-field>
     <button type="submit" class="btn btn-dark h-12 px-7 sm:mt-6.5" [disabled]="loading()">{{ loading() ? 'Đang tìm…' : 'Tra cứu' }}</button>
   </form>
 
-  @if (recent.items().length) {
-  <section class="flex flex-wrap items-center gap-2 text-sm" aria-label="Mã gần đây">
+  @if (recentPhones().length) {
+  <section class="flex flex-wrap items-center gap-2 text-sm" aria-label="Số điện thoại gần đây">
     <span class="text-muted">Gần đây trên máy này:</span>
-    @for (item of recent.items(); track item.code) {
-    <button type="button" [disabled]="loading()" (click)="open(item)"
-      class="h-10 cursor-pointer rounded-full border border-line px-4 font-semibold hover:bg-sand">{{ item.code }}</button>
+    @for (phone of recentPhones(); track phone) {
+    <button type="button" [disabled]="loading()" (click)="open(phone)"
+      class="h-10 cursor-pointer rounded-full border border-line px-4 font-semibold hover:bg-sand">{{ phone }}</button>
     }
     <button type="button" class="h-10 cursor-pointer px-2 text-muted underline" (click)="recent.clear()">Xóa danh sách</button>
   </section>
@@ -43,36 +39,48 @@
   <p class="card px-5 py-4 text-danger" role="alert">{{ failure() }}</p>
   }
 
-  @if (result(); as r) {
-  <section class="card flex flex-col gap-5 p-5 sm:p-6" aria-live="polite">
-    <div class="flex flex-wrap items-center justify-between gap-3">
-      <h2 class="text-xl font-semibold">Đặt bàn {{ r.code }}</h2>
-      <span class="rounded-full px-3.5 py-1.5 text-sm font-semibold"
-        [class]="r.status === 'cancelled' ? 'bg-danger-soft text-danger' : 'bg-info-soft text-info'">
-        {{ statusLabels[r.status] }}
-      </span>
-    </div>
+  @if (results(); as list) {
+  <section class="flex flex-col gap-4" aria-live="polite">
+    @for (r of list; track r.codeEnding + r.startAt) {
+    <article class="card flex flex-col gap-4 p-5 sm:p-6">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-semibold">{{ formatDateTime(r.startAt) }}</h2>
+          <p class="mt-1 text-[15px] text-muted">{{ r.guests }} người · {{ r.areaName }} · Mã kết thúc bằng {{ r.codeEnding }}</p>
+        </div>
+        <span class="rounded-full px-3.5 py-1.5 text-sm font-semibold"
+          [class]="r.status === 'cancelled' ? 'bg-danger-soft text-danger' : 'bg-info-soft text-info'">
+          {{ statusLabels[r.status] }}
+        </span>
+      </div>
 
-    <dl class="grid gap-x-8 gap-y-3 text-[15px] sm:grid-cols-2">
-      <div class="flex justify-between gap-3"><dt class="text-muted">Người đặt</dt><dd>{{ r.customerName }}</dd></div>
-      <div class="flex justify-between gap-3"><dt class="text-muted">Điện thoại</dt><dd>{{ r.phone }}</dd></div>
-      <div class="flex justify-between gap-3"><dt class="text-muted">Giờ đến</dt><dd>{{ formatDateTime(r.startAt) }}</dd></div>
-      <div class="flex justify-between gap-3"><dt class="text-muted">Chỗ ngồi</dt><dd>{{ r.guests }} người · {{ r.areaName }}</dd></div>
-      @if (r.note) {
-      <div class="flex justify-between gap-3 sm:col-span-2"><dt class="shrink-0 text-muted">Ghi chú</dt><dd class="wrap-anywhere">{{ r.note }}</dd></div>
+      @if (r.canCancel) {
+      @if (cancelling() === r) {
+      <form class="flex flex-col gap-3 border-t border-line pt-4" (submit)="$event.preventDefault(); cancel()">
+        @if (savedCode()) {
+        <p class="text-sm">Bạn chắc chắn muốn hủy?</p>
+        } @else {
+        <app-field label="Nhập mã đặt bàn để hủy">
+          <input type="text" [formControl]="cancelCode" autocomplete="off" maxlength="20" placeholder="DB…"
+            class="form-input uppercase placeholder:normal-case sm:max-w-80" />
+        </app-field>
+        <p class="text-[13px] text-muted">Không còn mã? Bạn gọi cho quán để hủy.</p>
+        }
+        @if (cancelFailure()) {
+        <p class="text-sm text-danger" role="alert">{{ cancelFailure() }}</p>
+        }
+        <div class="flex flex-wrap gap-3">
+          <button type="submit" class="btn btn-dark h-11 px-5 text-sm" [disabled]="loading()">Hủy đặt bàn</button>
+          <button type="button" class="btn btn-outline h-11 px-5 text-sm" (click)="askCancel(null)">Giữ lại</button>
+        </div>
+      </form>
+      } @else {
+      <button type="button" class="btn btn-outline h-11 self-start px-5 text-sm" (click)="askCancel(r)">Hủy đặt bàn</button>
       }
-    </dl>
-
-    @if (r.canCancel) {
-    @if (confirming()) {
-    <div class="flex flex-wrap items-center gap-3">
-      <span class="text-sm">Bạn chắc chắn muốn hủy?</span>
-      <button type="button" class="btn btn-dark h-11 px-5 text-sm" [disabled]="loading()" (click)="cancel(r)">Hủy đặt bàn</button>
-      <button type="button" class="btn btn-outline h-11 px-5 text-sm" (click)="confirming.set(false)">Giữ lại</button>
-    </div>
-    } @else {
-    <button type="button" class="btn btn-outline h-11 self-start px-5 text-sm" (click)="confirming.set(true)">Hủy đặt bàn</button>
-    }
+      }
+    </article>
+    } @empty {
+    <p class="card px-5 py-4 text-muted">Số {{ searchedPhone() }} chưa có lượt đặt bàn nào sắp tới.</p>
     }
   </section>
   }

@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { ApiResponse, unwrap } from '@core/api/api-response';
-import { Availability, CreateReservationRequest, Reservation } from './booking-models';
+import { Availability, CreateReservationRequest, Reservation, ReservationSummary } from './booking-models';
 
 @Injectable({ providedIn: 'root' })
 export class BookingApi {
@@ -17,10 +17,10 @@ export class BookingApi {
     return this.http.post<ApiResponse<Reservation>>('/api/reservations', request).pipe(unwrap<Reservation>());
   }
 
-  lookup(code: string, phone: string) {
+  lookup(phone: string) {
     return this.http
-      .post<ApiResponse<Reservation>>('/api/reservations/lookup', { code, phone })
-      .pipe(unwrap<Reservation>());
+      .post<ApiResponse<ReservationSummary[]>>('/api/reservations/lookup', { phone })
+      .pipe(unwrap<ReservationSummary[]>());
   }
 
   cancel(code: string, phone: string) {

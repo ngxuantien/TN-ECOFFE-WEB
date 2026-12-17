@@ -43,6 +43,15 @@ export interface Reservation {
   canCancel: boolean;
 }
 
+export interface ReservationSummary {
+  codeEnding: string;
+  status: ReservationStatus;
+  areaName: string;
+  startAt: string;
+  guests: number;
+  canCancel: boolean;
+}
+
 export const RESERVATION_STATUS_LABELS: Record<ReservationStatus, string> = {
   pending: 'Chờ quán xác nhận',
   confirmed: 'Đã xác nhận',

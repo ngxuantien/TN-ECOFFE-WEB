@@ -1,37 +1,35 @@
-<section id="booking" class="section-y bg-sand">
-  <div class="container-page flex flex-col gap-9">
-    <div class="flex flex-wrap items-end justify-between gap-6">
-      <app-section-heading eyebrow="Đặt bàn" title="Giữ chỗ trước, tới là ngồi" />
-      <p class="max-w-[380px] leading-[1.7] text-muted">Chọn ngày, giờ và số người. Quán giữ chỗ và gọi điện xác nhận cho bạn.</p>
-    </div>
-
-    <form class="flex flex-wrap items-end gap-4 rounded-2xl border border-line bg-white p-6" (submit)="submit($event)">
-      <label class="flex flex-[1_1_180px] flex-col gap-2 text-[13px] text-muted">
-        Ngày
-        <input type="date" [disabled]="!minDate()" [value]="date()" [min]="minDate()" [max]="maxDate()" (change)="date.set(valueOf($event))"
-               class="h-13 rounded-lg border border-line bg-white px-3.5 text-[15px] text-ink" />
-      </label>
-      <label class="flex flex-[1_1_180px] flex-col gap-2 text-[13px] text-muted">
-        Giờ
-        <select [disabled]="!slots().length" (change)="time.set(valueOf($event))"
-                class="h-13 rounded-lg border border-line bg-white px-3.5 text-[15px] text-ink">
-          @for (slot of slots(); track slot) {
-            <option [value]="slot" [selected]="slot === time()">{{ slot }}</option>
-          } @empty {
-            <option>{{ emptyLabel() }}</option>
-          }
-        </select>
-      </label>
-      <label class="flex flex-[1_1_180px] flex-col gap-2 text-[13px] text-muted">
-        Số người
-        <select (change)="guests.set(+valueOf($event))"
-                class="h-13 rounded-lg border border-line bg-white px-3.5 text-[15px] text-ink">
-          @for (n of guestOptions; track n) {
-            <option [value]="n" [selected]="n === guests()">{{ n === 8 ? '8+ người' : n + ' người' }}</option>
-          }
-        </select>
-      </label>
-      <button type="submit" class="btn btn-accent h-13 flex-[1_1_220px] px-6">Tiếp tục đặt bàn</button>
-    </form>
+<form id="booking" class="flex h-full flex-col gap-5 bg-latte p-6 sm:p-9" (submit)="submit($event)">
+  <div>
+    <h2 class="title-2">Giữ một chỗ</h2>
+    <p class="mt-2 leading-[1.7] text-ink-2">Chọn ngày, giờ và số người. Quán gọi lại để xác nhận.</p>
   </div>
-</section>
+
+  <label class="flex flex-col gap-1.5 text-sm font-semibold">
+    Ngày
+    <input type="date" [disabled]="!minDate()" [value]="date()" [min]="minDate()" [max]="maxDate()"
+           (change)="date.set(valueOf($event))" class="form-input font-normal" />
+  </label>
+
+  <div class="grid grid-cols-2 gap-4">
+    <label class="flex flex-col gap-1.5 text-sm font-semibold">
+      Giờ
+      <select [disabled]="!slots().length" (change)="time.set(valueOf($event))" class="form-input font-normal">
+        @for (slot of slots(); track slot) {
+          <option [value]="slot" [selected]="slot === time()">{{ slot }}</option>
+        } @empty {
+          <option>{{ emptyLabel() }}</option>
+        }
+      </select>
+    </label>
+    <label class="flex flex-col gap-1.5 text-sm font-semibold">
+      Số người
+      <select (change)="guests.set(+valueOf($event))" class="form-input font-normal">
+        @for (n of guestOptions; track n) {
+          <option [value]="n" [selected]="n === guests()">{{ n === 8 ? '8+ người' : n + ' người' }}</option>
+        }
+      </select>
+    </label>
+  </div>
+
+  <button type="submit" class="btn btn-dark mt-auto h-13 w-full">Tiếp tục đặt bàn</button>
+</form>
