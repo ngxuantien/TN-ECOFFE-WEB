@@ -4,18 +4,17 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/ro
 import { filter } from 'rxjs';
 import { LucideAngularModule } from 'lucide-angular';
 import { StoreInfoStore } from '@features/store/data-access/store-info-store';
+import { Logo } from '@shared/components/logo/logo';
 
 const NAV_LINKS = [
   { label: 'Trang chủ', path: '/', exact: true },
-  { label: 'Thực đơn', path: '/thuc-don', exact: false },
-  { label: 'Cửa hàng', path: '/cua-hang', exact: false },
-  { label: 'Đặt bàn', path: '/dat-ban', exact: false },
-  { label: 'Giới thiệu', path: '/gioi-thieu', exact: false },
+  { label: 'Thực đơn', path: '/menu', exact: false },
+  { label: 'Đặt bàn', path: '/booking', exact: false },
 ];
 
 @Component({
   selector: 'app-site-header',
-  imports: [RouterLink, RouterLinkActive, LucideAngularModule],
+  imports: [RouterLink, RouterLinkActive, LucideAngularModule, Logo],
   templateUrl: './site-header.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'sticky top-0 z-20 block' },

@@ -60,23 +60,3 @@ export function summarizeWeek(week: OpeningHour[]): { label: string; hours: stri
   const allSame = rows.every((r) => r.hours === rows[0].hours);
   return allSame ? [{ label: 'Mỗi ngày', hours: rows[0].hours }] : rows;
 }
-
-/** Các mốc giờ đặt bàn của một ngày: từ giờ mở tới (giờ đóng - 60 phút), cách nhau 30 phút */
-export function buildTimeSlots(week: OpeningHour[], isoDate: string, step = 30, lastBeforeClose = 60): string[] {
-  if (!isoDate) return [];
-  const day = new Date(`${isoDate}T00:00`).getDay();
-  const hours = week.find((d) => d.dayOfWeek === day);
-  if (!hours?.isOpen || !hours.openTime || !hours.closeTime) return [];
-
-  const toMinutes = (t: string) => {
-    const [h, m] = t.split(':').map(Number);
-    return h * 60 + m;
-  };
-  const pad = (n: number) => String(n).padStart(2, '0');
-
-  const slots: string[] = [];
-  for (let m = toMinutes(hours.openTime); m <= toMinutes(hours.closeTime) - lastBeforeClose; m += step) {
-    slots.push(`${pad(Math.floor(m / 60))}:${pad(m % 60)}`);
-  }
-  return slots;
-}

@@ -1,0 +1,24 @@
+<section id="story" class="section-y bg-latte">
+    <div class="container-page grid gap-12 lg:grid-cols-[1fr_1.6fr] lg:gap-20">
+        <div class="flex flex-col gap-5">
+            <h2 class="title-2">Một phin cà phê,<br />ba nhịp</h2>
+            <p class="text-[17px] leading-[1.75] text-ink-2">
+                Một ly cà phê ngon không cần vội. Quán giữ cách pha phin quen thuộc, đủ chậm để hạt nở hết, đủ nóng để
+                giữ vị
+                thật của cà phê Việt.
+            </p>
+        </div>
+
+        <ol class="flex flex-col">
+            @for (step of steps; track step.title) {
+            <li class="flex gap-6 border-t border-accent/50 py-6 last:border-b">
+                <lucide-icon [name]="step.icon" [size]="30" class="mt-1 shrink-0 text-accent-ink" aria-hidden="true" />
+                <div>
+                    <h3 class="font-serif text-2xl font-semibold">{{ step.title }}</h3>
+                    <p class="mt-1 leading-[1.7] text-ink-2">{{ step.text }}</p>
+                </div>
+            </li>
+            }
+        </ol>
+    </div>
+</section>

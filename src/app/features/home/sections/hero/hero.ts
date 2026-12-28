@@ -1,28 +1,29 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { LucideAngularModule } from 'lucide-angular';
 import { StoreInfo, TodayHours, todayHoursLabel } from '@features/store/data-access/store-models';
-import { ProductSummary } from '@features/catalog/data-access/catalog-models';
+
+const HERO_IMAGE_URL =
+  'https://res.cloudinary.com/royod3rm/image/upload/f_auto,q_auto/v1797407770/Screenshot_2026-12-16_145556.png';
 
 @Component({
   selector: 'app-hero',
-  imports: [RouterLink, LucideAngularModule],
+  imports: [RouterLink],
   templateUrl: './hero.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Hero {
   readonly info = input<StoreInfo | null>(null);
   readonly today = input<TodayHours | null>(null);
-  readonly highlight = input<ProductSummary | null>(null);
 
-  protected readonly eyebrow = computed(() => {
-    const info = this.info();
-    if (!info) return '';
-    return info.foundedYear ? `${info.name} · từ ${info.foundedYear}` : info.name;
-  });
+  protected readonly heroImageUrl = HERO_IMAGE_URL;
 
   protected readonly hoursText = computed(() => {
-    const t = this.today();
-    return t ? todayHoursLabel(t) : '';
+    const today = this.today();
+    return today ? todayHoursLabel(today) : '';
   });
+
+  protected readonly telUrl = computed(() => {
+    const phone = this.info()?.phone;
+    return phone ? `tel:${phone.replace(/\s/g, '')}` : null;
+  })
 }
